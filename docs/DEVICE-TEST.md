@@ -56,3 +56,5 @@ Gate G1 (urgent alerts break through Focus): **met**, with the Focus setting abo
 | D22 | Turn notification permission off then on | relay registration follows within one foreground | untested |
 | D23 | Delete the app and reinstall; pair with a new code | channels and recent history come back | untested |
 | D24 | Live ntfy stream stays up 30 minutes idle, then a message | arrives within seconds without reopening | untested |
+
+| D25 | Settings > Diagnostics > Measure scrolling on the phone, in Inbox and Channels with a long list | p95 <= 8.3 ms, no frame >= 50 ms, the first fling after opening a screen has no frame over 20 ms | untested |
