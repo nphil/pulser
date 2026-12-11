@@ -143,16 +143,26 @@ jobs:
             <key>uploadSymbols</key><true/>
           </dict></plist>
           PLIST
-          set -o pipefail
-          xcodebuild -exportArchive \
-            -archivePath build/App.xcarchive \
-            -exportPath build/export \
-            -exportOptionsPlist build/ExportOptions.plist \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_DIR/AuthKey_$ASC_KEY_ID.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            2>&1 | tee export.log | xcbeautify
+          # The profile requests go to Apple and time out now and then (seen 2026-12-11); a retry is cheap.
+          for attempt in 1 2 3; do
+            rm -rf build/export
+            set +e
+            xcodebuild -exportArchive \
+              -archivePath build/App.xcarchive \
+              -exportPath build/export \
+              -exportOptionsPlist build/ExportOptions.plist \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$ASC_KEY_DIR/AuthKey_$ASC_KEY_ID.p8" \
+              -authenticationKeyID "$ASC_KEY_ID" \
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+              2>&1 | tee export.log | xcbeautify
+            STATUS=${PIPESTATUS[0]}
+            set -e
+            [ "$STATUS" -eq 0 ] && break
+            echo "Export failed (attempt $attempt of 3)."
+            [ "$attempt" -lt 3 ] && sleep $((attempt * 20))
+          done
+          [ "$STATUS" -eq 0 ] || exit "$STATUS"
           ls -l build/export
 
       - name: Verify the exported IPA
