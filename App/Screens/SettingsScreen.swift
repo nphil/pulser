@@ -182,6 +182,7 @@ struct AppearancePage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s3) {
+                Text("One theme for dark, one for light.").font(.subheadline).foregroundStyle(theme.ink2)
                 SegmentedFilter(
                     options: [
                         .init(value: Choice.system, title: "Match system"),
@@ -203,7 +204,7 @@ struct AppearancePage: View {
         }
         .themedBackdrop()
         .navigationTitle("Appearance")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
     }
 
     private var choice: Choice {

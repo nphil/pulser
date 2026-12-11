@@ -77,7 +77,7 @@ struct CustomiseSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Done", action: save).accessibilityIdentifier("customise.done") }
+                ToolbarItem(placement: .confirmationAction) { Button("Done", action: save).buttonStyle(.glassProminent).accessibilityIdentifier("customise.done") }
             }
             .onAppear(perform: load)
             .onChange(of: chosen) { _, item in
@@ -96,13 +96,19 @@ struct CustomiseSheet: View {
     // MARK: pieces
 
     private var preview: some View {
-        HStack(spacing: Space.s3) {
+        HStack(alignment: .top, spacing: Space.s3) {
             previewTile
             VStack(alignment: .leading, spacing: 2) {
-                Text(name.isEmpty ? topic : name).font(.callout.weight(.semibold)).foregroundStyle(theme.ink).lineLimit(1)
-                Text("Preview of an alert").font(.subheadline).foregroundStyle(theme.ink2)
+                HStack(spacing: 6) {
+                    Text(name.isEmpty ? topic : name).font(.footnote.weight(.semibold)).foregroundStyle(theme.ink2).lineLimit(1)
+                    Text("·").font(.footnote).foregroundStyle(theme.ink3).accessibilityHidden(true)
+                    Text("now").font(.footnote).foregroundStyle(theme.ink2)
+                    Spacer(minLength: 0)
+                    PriorityPill(badge: .urgent)
+                }
+                Text("Plex is down").font(.callout.weight(.semibold)).foregroundStyle(theme.ink)
+                Text("This is how messages from this channel look.").font(.subheadline).foregroundStyle(theme.ink2)
             }
-            Spacer(minLength: 0)
         }
         .padding(Space.s3 + 2)
         .cardSurface(tint: theme.tint(hue), lit: true)
@@ -133,7 +139,7 @@ struct CustomiseSheet: View {
                     Image(systemName: symbol).font(.body)
                         .foregroundStyle(on ? theme.tint(hue).colour : theme.ink2)
                         .frame(maxWidth: .infinity).aspectRatio(1, contentMode: .fit)
-                        .background(on ? theme.tint(hue).tile : theme.well, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        .background(on ? theme.tint(hue).tile : theme.controlFill, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                         .overlay { if on { RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(theme.tint(hue).colour, lineWidth: 2) } }
                 }
                 .buttonStyle(.plain)

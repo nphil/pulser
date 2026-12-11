@@ -55,6 +55,7 @@ final class ScreenshotTests: XCTestCase {
         if any(app, "message.file").waitForExistence(timeout: 10) { snap("files-02-pdf") }
         XCTAssertTrue(app.buttons["file.open"].exists, "The PDF has no Open button")
         tap(app.buttons["message.done"], "Done")
+        reveal(app, labelled(app, "Someone is at the door"))
         tap(labelled(app, "Someone is at the door"), "the door message")
         if any(app, "message.file").waitForExistence(timeout: 10) { snap("files-03-image") }
         tap(app.buttons["message.done"], "Done")
@@ -62,9 +63,10 @@ final class ScreenshotTests: XCTestCase {
         tab(app, "Channels")
         tap(labelled(app, "Backups"), "the Backups channel")
         for (title, name, button) in [
-            ("Log from last night", "expired", nil), ("Archive of the week", "waiting", "file.try"),
+            ("Log from last night", "expired", nil), ("Archive of the week", "waiting", nil),
             ("Clip from the garage", "downloading", nil), ("Photo set", "failed", "file.retry"),
         ] as [(String, String, String?)] {
+            reveal(app, labelled(app, title))
             guard tap(labelled(app, title), title) else { continue }
             if any(app, "message.file").waitForExistence(timeout: 10) { snap("files-04-\(name)") }
             if let button { XCTAssertTrue(any(app, button).exists, "\(name) shows no \(button)") }

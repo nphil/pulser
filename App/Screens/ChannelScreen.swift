@@ -51,7 +51,7 @@ struct ChannelScreen: View {
                         ForEach(day.items) { item in
                             if case .card(let card) = item {
                                 MessageCard(
-                                    model: card, showsChannel: false, open: { message = MessageRef(id: card.id) },
+                                    model: card, showsChannel: true, open: { message = MessageRef(id: card.id) },
                                     run: { CardActions.run($0, openURL: openURL) }, toggleMore: { _ in })
                                     .equatable()
                                     .listRowBackground(Color.clear).listRowSeparator(.hidden)

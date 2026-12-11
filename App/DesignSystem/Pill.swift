@@ -8,8 +8,8 @@ struct PriorityPill: View {
 
     var body: some View {
         switch badge {
-        case .urgent: pill("exclamationmark.2", badge.label, theme.dangerText, theme.dangerFill)
-        case .high: pill("exclamationmark", badge.label, theme.warningText, theme.warningFill)
+        case .urgent: pill("bolt", badge.label, theme.dangerText, theme.dangerFill)
+        case .high: pill("chevron.up.2", badge.label, theme.warningText, theme.warningFill)
         case .low:
             Image(systemName: "arrow.down").font(.caption.weight(.semibold)).foregroundStyle(theme.ink3)
                 .accessibilityLabel(badge.label)

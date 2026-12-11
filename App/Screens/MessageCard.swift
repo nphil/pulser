@@ -51,8 +51,6 @@ struct MessageCard: View, Equatable {
         .onTapGesture(perform: open)
 
         card
-            .padding(.bottom, model.stacked ? 14 : 0)
-            .background(alignment: .bottom) { if model.stacked { StackSlivers() } }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(model.accessibility)
             .accessibilityAddTraits(.isButton)
@@ -70,6 +68,7 @@ struct MessageCard: View, Equatable {
             if showsChannel {
                 Text(model.channelName).font(.footnote.weight(.semibold)).foregroundStyle(theme.ink2).lineLimit(1)
             }
+            if showsChannel { Text("·").font(.footnote).foregroundStyle(theme.ink3).accessibilityHidden(true) }
             RelativeTimeText(time: model.time).font(.footnote).foregroundStyle(theme.ink2).lineLimit(1)
             Spacer(minLength: 0)
             if let badge = model.badge { PriorityPill(badge: badge) }
@@ -101,7 +100,7 @@ struct MessageCard: View, Equatable {
                 (Text("\(more.count) more from ") + Text(more.channelName).fontWeight(.semibold))
                     .font(.footnote).foregroundStyle(theme.ink2)
                 Spacer()
-                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(theme.ink3)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(theme.ink3)
             }
             .frame(minHeight: 36)
             .overlay(alignment: .top) { Rectangle().fill(theme.hairline).frame(height: 1) }

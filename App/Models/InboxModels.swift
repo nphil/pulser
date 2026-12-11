@@ -158,6 +158,7 @@ enum InboxModels {
         var parts = [row.channelName]
         if let badge { parts.append(badge.label.lowercased()) }
         parts.append(heading)
+        if row.title.map({ !$0.isEmpty }) == true, let text = row.body, !text.isEmpty { parts.append(text) }
         parts.append(RelativeText.string(time: row.time, now: now))
         if !row.read { parts.append("unread") }
         if !buttons.isEmpty { parts.append(buttons.count == 1 ? "1 action" : "\(buttons.count) actions") }

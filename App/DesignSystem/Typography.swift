@@ -13,11 +13,20 @@ extension View {
     }
 }
 
-/// Manrope's cuts by PostScript name. The bundled file is a variable font whose named instances carry these names.
-enum Manrope: String {
-    case medium = "Manrope-Medium"
-    case semiBold = "Manrope-SemiBold"
-    case bold = "Manrope-Bold"
+/// Manrope's cuts. The bundled file is a variable font.
+enum Manrope {
+    case medium, semiBold, bold
+
+    /// The variable font's weight axis is reached through the weight trait of its family.
+    func uiFont(size: CGFloat) -> UIFont {
+        let weight: UIFont.Weight = switch self {
+        case .medium: .medium
+        case .semiBold: .semibold
+        case .bold: .bold
+        }
+        let descriptor = UIFontDescriptor(fontAttributes: [.family: "Manrope", .traits: [UIFontDescriptor.TraitKey.weight: weight]])
+        return UIFont(descriptor: descriptor, size: size)
+    }
 
     /// One cut heavier, for the Bold Text setting.
     var bolder: Manrope {
@@ -67,7 +76,7 @@ private struct TextRoleModifier: ViewModifier {
     private func manrope(_ content: Content, cut: Manrope, size: CGFloat, tracking: CGFloat) -> some View {
         let face = legibilityWeight == .bold ? cut.bolder : cut
         return content
-            .font(.custom(face.rawValue, fixedSize: size))
+            .font(Font(face.uiFont(size: size)))
             .tracking(tracking * size)
     }
 }

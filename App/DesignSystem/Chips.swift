@@ -126,7 +126,7 @@ struct SegmentedFilter<Value: Hashable>: View {
                 } label: {
                     HStack(spacing: 7) {
                         Text(option.title).font(.subheadline.weight(.semibold))
-                        if let count = option.count { CountBadge(count: count, prominent: on) }
+                        if let count = option.count { CountBadge(count: count) }
                     }
                     .foregroundStyle(on ? theme.ink : theme.ink2)
                     .frame(maxWidth: .infinity, minHeight: Size.action)
