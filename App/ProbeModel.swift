@@ -29,11 +29,8 @@ final class ProbeModel {
     func copyToken() { UIPasteboard.general.string = token }
 
     func refresh() {
-        guard let dir = ProbeStore.directory("Events"),
-              let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path)
-        else { return }
-        let newest = names.filter { $0.hasPrefix("probe-") }.sorted().last
-        guard let newest, let data = ProbeStore.read(newest, in: "Events") else { return }
+        let newest = SharedFiles.list("Events").filter { $0.hasPrefix("probe-") }.sorted().last
+        guard let newest, let data = SharedFiles.read(newest, in: "Events") else { return }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         lastResult = try? decoder.decode(ProbeFinding.self, from: data)
@@ -43,8 +40,8 @@ final class ProbeModel {
         let challenge = UUID().uuidString
         let status = ProbeStore.writeChallenge(challenge)
         do {
-            try ProbeStore.write(JSONSerialization.data(withJSONObject: ["challenge": challenge]),
-                                 to: "probe.json", in: "Snapshot")
+            try SharedFiles.replace(JSONSerialization.data(withJSONObject: ["challenge": challenge]),
+                                    name: "probe.json", in: "Snapshot")
             challengeStatus = "keychain \(status == errSecSuccess ? "ok" : "error \(status)"), file ok"
         } catch {
             challengeStatus = "keychain \(status == errSecSuccess ? "ok" : "error \(status)"), file failed: \(error.localizedDescription)"
@@ -69,7 +66,7 @@ final class ProbeModel {
         }
         do {
             guard let png = image.pngData() else { throw CocoaError(.fileWriteUnknown) }
-            try ProbeStore.write(png, to: "probe.png", in: "Avatars")
+            try SharedFiles.replace(png, name: "probe.png", in: "Avatars")
             avatarStatus = "written (\(png.count) bytes)"
         } catch {
             avatarStatus = "failed: \(error.localizedDescription)"
@@ -77,7 +74,7 @@ final class ProbeModel {
     }
 
     /// `aps-environment` from the profile embedded in the build (present in TestFlight and ad hoc builds).
-    private static func embeddedApsEnvironment() -> String? {
+    static func embeddedApsEnvironment() -> String? {
         guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
               let data = try? Data(contentsOf: url),
               let start = data.range(of: Data("<?xml".utf8)),

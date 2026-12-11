@@ -12,5 +12,17 @@ Results from Nitin's iPhone. Anything not listed here is untested on hardware.
 | P6 | Pushed title kept | title visible | **Fail (by design of iOS)**: the sender name replaces the title. Handled in PLAN 5.7 (title folded into the body) |
 | P7 | A second upload arrives as an automatic update with data kept | new build installs by itself, probe data still there | untested (next upload) |
 | P8 | Isabel installs from TestFlight | installs | untested (invite pending) |
+| D1 | Push arrives on the locked phone, sealed (relay test button) | alert shows the real text, not "New notification" | untested |
+| D2 | Channel picture on lock screen, banner and Notification Center | per-channel coloured tile with glyph on all three | untested |
+| D3 | Title folded into the body; sender name is the channel; no second "subtitle" line | title text once, in the body | untested |
+| D4 | Several alerts from one channel | stack into one group per channel | untested |
+| D5 | Priority 4 and 5 under a Focus | time-sensitive alert breaks through; 4 and 5 differ as planned | untested |
+| D6 | Priority 1 and 2 | arrive silently | untested |
+| D7 | Phone restarted, push before first unlock | "New notification" is shown, text repaired after unlock | untested |
+| D8 | Relay restarted, then a push | registration survives or the app re-registers on opening | untested |
+| D9 | App force-quit, then a push | alert still arrives; opening the app imports it | untested |
+| D10 | Two different button sets, tap a button from a cold start | right buttons per alert; `view` opens the link, `copy` copies | untested |
+| D11 | Time from relay send to alert on the phone (home and away) | recorded in seconds | untested |
+| D12 | Away from home: status line, then back home | "Away from home" line, then history and registration catch up | untested |
 
 Signing key backup: Nitin saved the key, both App Store Connect keys and the certificate in Vaultwarden ("Apple developer keys", 2026-12-11); the server and NAS copies of the key were deleted. The only other working copy is the GitHub secret `DIST_CERT_P12`.

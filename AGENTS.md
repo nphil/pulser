@@ -24,7 +24,7 @@ Do not re-publish either address; that is Nitin's decision.
 | `docs/PLAN.md` | the plan |
 | `docs/ARCHITECTURE.md`, `docs/HANDOFF.md` | how the code is laid out now; what is done, in flight, untested |
 | `Config/Brand.xcconfig`, `project.yml` | display name and fixed identifiers; XcodeGen project |
-| `App/`, `NotificationService/`, `Shared/` | the app, the extension (pass-through), code compiled into both |
+| `App/`, `NotificationService/`, `Shared/`, `UITests/` | the app, the extension (opens sealed pushes), code compiled into both, the first-run UI test |
 | `Packages/InboxCore`, `Packages/InboxStore` | pure Swift logic (Linux-testable); GRDB database |
 | `tools/check_brand.py` | fails if the brand word appears outside the allowlist |
 | `.github/workflows/`, `.gitea/workflows/` | Mac build (GitHub) and Linux checks (forge) |
@@ -44,7 +44,8 @@ Do not re-publish either address; that is Nitin's decision.
 - TestFlight: `gh workflow run testflight.yml -R nphil/pulser -f ref=main -f upload=false|true` (only with Nitin's go-ahead for upload; `docs/HANDOFF.md`).
 - App icon: `python3 tools/make_app_icon.py` regenerates `Resources/Assets.xcassets` from `Design/AppIcon/icon-beacon.svg` (needs Chromium + Pillow).
 - Gates: `python3 -B tools/check_themes.py Resources/themes.json` and `python3 -B tools/check_brand.py`.
-- iOS compiles happen only in GitHub Actions (`ios.yml`: `core`, then `app`, which uploads `App-ipa`). Unsigned, no entitlements.
+- iOS compiles happen only in GitHub Actions (`ios.yml`: `core`, then `app` (uploads `App-ipa`, unsigned, no entitlements) and `ui`
+  (simulator UI test; screenshots in artifact `screens`)). UI tests launch the app with `-fakeServer YES`; add a screen by adding a `snap("NN-name")` step to `UITests/`.
 - **Two remotes, every push goes to both:** `git push origin main && git push github main`
   (`origin` = NateForge `nphilip89/pulser`, `github` = private `nphil/pulser`, builds only). Never push while a `main` run on GitHub is running.
 
