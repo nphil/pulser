@@ -1,0 +1,43 @@
+name: TestFlight build status
+
+# Lists the newest builds of the app in App Store Connect (processing state, version, build number). Manual, read-only.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  builds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: List builds
+        run: |
+          set -euo pipefail
+          umask 077
+          KEY=$(mktemp)
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+          H=$(printf '{"alg":"ES256","kid":"%s","typ":"JWT"}' "$ASC_KEY_ID" | b64)
+          P=$(printf '{"iss":"%s","iat":%s,"exp":%s,"aud":"appstoreconnect-v1"}' "$ASC_ISSUER_ID" "$(date +%s)" "$(( $(date +%s) + 600 ))" | b64)
+          # openssl gives a DER signature; ES256 wants the raw r||s pair.
+          SIG=$(printf '%s.%s' "$H" "$P" | openssl dgst -sha256 -sign "$KEY" | python3 -c '
+          import sys
+          der = sys.stdin.buffer.read()
+          i = 3 if der[1] & 0x80 == 0 else 4
+          rl = der[i]; r = der[i+1:i+1+rl]; j = i+1+rl+1; sl = der[j]; s = der[j+1:j+1+sl]
+          sys.stdout.buffer.write(r.lstrip(b"\0").rjust(32, b"\0") + s.lstrip(b"\0").rjust(32, b"\0"))' | b64)
+          rm -f "$KEY"
+          TOKEN="$H.$P.$SIG"
+          APP=$(curl -fsS -H "Authorization: Bearer $TOKEN" "https://api.appstoreconnect.apple.com/v1/apps?filter%5BbundleId%5D=$(sed -nE 's/^APP_BUNDLE_ID[[:space:]]*=[[:space:]]*([^[:space:]]+).*/\1/p' Config/Brand.xcconfig)" | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"][0]["id"])')
+          curl -fsS -H "Authorization: Bearer $TOKEN" "https://api.appstoreconnect.apple.com/v1/builds?filter%5Bapp%5D=$APP&sort=-uploadedDate&limit=5" | python3 -c '
+          import json, sys
+          for b in json.load(sys.stdin)["data"]:
+              a = b["attributes"]
+              print(a["version"], a["processingState"], a["uploadedDate"], "expired" if a["expired"] else "valid", sep="  ")'
