@@ -37,6 +37,9 @@ targets:
     dependencies:
       - package: InboxCore
       - package: InboxStore
+        product: InboxStore
+      - package: InboxStore
+        product: InboxSync
       - target: NotificationService
         embed: true
     entitlements:

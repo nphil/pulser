@@ -15,6 +15,16 @@
 
 - Pre-device review fixes: registration is one send at a time and rebuilt from current state before every send or retry; every keychain write in setup is checked (failure keeps setup open with the reason); no action headers or bodies in App Group files; "Send a test" matches the returned sequence number and a `-test` topic.
 
+- Phase 2 data layer (WP2.1 to 2.4; Linux tests pass, the app side compiles only in CI; nothing has run on a phone):
+  `InboxCore` has revisions (insert/replace/revive/tombstone/clear), bundling and day sections, hue maths, all ntfy event types, attachment rules,
+  `SeqLedger`/`StreamPlan`/`JournalPlan` and `RegistrationPlan`/`RulesBuilder`. `InboxStore` (GRDB) holds the schema (migration `v1`), queries, FTS5 search,
+  observation, retention and attachment state. Product `InboxSync` (same package) holds the `SyncEngine` (extension files, relay journal, ntfy poll for new
+  topics, one live stream, receipts), the `RegistrationCoordinator` (registration with revisions, queued while the relay is unreachable) and the
+  `AttachmentCoordinator`. The app plugs in the real network, folder, keychain and a background `URLSession` (`App/AppServices.swift`, `App/GatewayClient.swift`).
+  UI is still plain: inbox with All/Unread/Important and search, channels with mute and lower-only priority rules, message detail with file state
+  and Open/Save/Share, Settings (retention, auto-download), away line, "older messages missing" notes. Device rows P-D13 to D24 in `docs/DEVICE-TEST.md` are untested.
+  Not yet: `http` buttons, background delete/clear from the extension, themes and the real design (phase 3).
+
 ## In flight
 - Build 104 (0.1.0) is uploaded and processed (VALID) in App Store Connect, uploaded 2026-12-11 with nphil's go-ahead. Next: install it from TestFlight on his phone and run the push test.
 
@@ -44,6 +54,7 @@ he is responsible for that claim. If he decides the sealed pushes are not exempt
 
 ## Untested
 - Forge `swift:6.2` step: image pulls; checkout is a plain clone (no Node in the image). Verified green on the forge (run 4205), so it is required.
+- Phase 2 on a phone: live stream keepalive, journal catch-up at home, background downloads, Quick Look/Files/Share, reinstall keeping channels.
 - Everything on a real phone: push token, keychain and App Group sharing, communication style, icon cropping.
 - `altool` validate/upload route and automatic signing on the runner: first proven by the first dry run (see In flight).
 

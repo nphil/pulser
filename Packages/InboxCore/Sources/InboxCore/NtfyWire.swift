@@ -72,7 +72,7 @@ public struct NtfyAttachment: Codable, Sendable, Equatable {
         name = c.lenient(String.self, .name)
         type = c.lenient(String.self, .type)
         size = c.lenientInt(.size)
-        expires = c.lenientInt(.expires)
+        expires = c.lenientInt(.expires).flatMap { $0 > 0 ? $0 : nil }
         url = c.lenient(String.self, .url)
     }
 }

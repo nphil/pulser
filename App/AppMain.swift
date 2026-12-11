@@ -31,6 +31,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         AppModel.shared.appleTokenReceived(hex)
     }
 
+    /// iOS relaunched the app because a background download finished: the delegate callbacks record it.
+    func application(
+        _ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void
+    ) {
+        FileTransfers.shared.backgroundCompletion = completionHandler
+        FileTransfers.shared.reconnect()
+    }
+
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         ProbeModel.shared.registrationError = error.localizedDescription
     }

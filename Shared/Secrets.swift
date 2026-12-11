@@ -14,6 +14,8 @@ enum Secrets {
 
     static let deviceId = "deviceId"
     static let relayToken = "relayToken"
+    /// The relay the token belongs to: a reinstall presents its old token only to that same relay.
+    static let relayOrigin = "relayOrigin"
     static let ntfyToken = "ntfyToken"
     static let currentKeyId = "sealKeyId"
     static func sealKey(_ keyId: String) -> String { "seal.\(keyId)" }

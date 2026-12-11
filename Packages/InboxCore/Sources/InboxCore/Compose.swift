@@ -71,6 +71,23 @@ public enum Hue {
         return Int(digest.prefix(8), radix: 16).map { $0 % count } ?? 0
     }
 
+    /// The 12 names, in hue order; the index is what is stored.
+    public static let names = [
+        "vermilion", "orange", "amber", "lime", "green", "teal", "cyan", "azure", "indigo", "violet", "magenta", "rose",
+    ]
+
+    public static func name(index: Int) -> String { names[((index % count) + count) % count] }
+
+    /// nil for a name that is not one of the 12.
+    public static func index(named name: String) -> Int? { names.firstIndex(of: name.lowercased()) }
+
+    /// `#RRGGBB` of the tile colour.
+    public static func hex(index: Int) -> String {
+        let c = rgb(index: index)
+        func byte(_ v: Double) -> Int { min(255, max(0, Int((v * 255).rounded()))) }
+        return String(format: "#%02X%02X%02X", byte(c.r), byte(c.g), byte(c.b))
+    }
+
     /// Solid tile colour at a fixed lightness, chosen so a white glyph on it meets 3:1.
     public static func rgb(index: Int) -> (r: Double, g: Double, b: Double) {
         hslToRGB(h: Double(((index % count) + count) % count) * 30 + 8, s: 0.58, l: 0.36)

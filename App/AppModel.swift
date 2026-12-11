@@ -1,21 +1,26 @@
-import CryptoKit
 import Foundation
 import InboxCore
+import InboxStore
+import InboxSync
 import Network
 import Observation
 import UIKit
 @preconcurrency import UserNotifications
 
-/// The app's state and the effects around it. Decisions live in `InboxCore`; this performs them.
+/// The app's state and the effects around it. Decisions live in `InboxCore`, storage in `InboxStore`, the sync loop,
+/// registration and downloads in `InboxSync`; this connects them to the phone.
 @MainActor @Observable
 final class AppModel {
     static let shared = AppModel()
-
-    enum Reach { case unknown, home, away }
+    static let pageSize = 50
 
     private(set) var settings: AppSettings
-    private(set) var items: [InboxItem] = []
-    private(set) var reach: Reach = .unknown
+    private(set) var link: LinkState = .stopped
+    private(set) var rows: [MessageRow] = []
+    private(set) var hasMore = false
+    private(set) var searchResults: [MessageRow]?
+    private(set) var channels: [ChannelSummary] = []
+    private(set) var unread = 0
     private(set) var ntfyReachable: Bool?
     private(set) var appleToken = ""
     private(set) var registrationNote = "Not registered yet."
@@ -23,82 +28,213 @@ final class AppModel {
     private(set) var testNote = ""
     private(set) var isSendingTest = false
     private(set) var isConnecting = false
-    private(set) var lastImportError: String?
+    private(set) var storeProblem: String?
     var setupError: String?
+    /// A message to show, set when the user taps a notification.
+    var pendingOpen: Int64?
 
-    @ObservationIgnored private var inbox: InboxItems
-    @ObservationIgnored private let store: any InboxStoring
+    var filter: InboxFilter = .all {
+        didSet {
+            guard filter != oldValue else { return }
+            pageLimit = Self.pageSize
+            restartInbox()
+        }
+    }
+
+    var searchText = "" {
+        didSet { runSearch() }
+    }
+
+    @ObservationIgnored let store: InboxStore
+    @ObservationIgnored private var pageLimit = AppModel.pageSize
+    @ObservationIgnored private var inboxTask: Task<Void, Never>?
+    @ObservationIgnored private var channelsTask: Task<Void, Never>?
+    @ObservationIgnored private var unreadTask: Task<Void, Never>?
+    @ObservationIgnored private var snapshotTask: Task<Void, Never>?
     @ObservationIgnored private var monitor: NWPathMonitor?
-    @ObservationIgnored private var isStarting = false
-    @ObservationIgnored private var isImporting = false
-    @ObservationIgnored private var isRegistering = false
-    @ObservationIgnored private var registrationRerun = false
+    @ObservationIgnored private var services: Services?
+    @ObservationIgnored private var observing = false
+    @ObservationIgnored private var purged = false
+    @ObservationIgnored private var homeSeen = false
+
+    private struct Services {
+        let engine: SyncEngine
+        let registration: RegistrationCoordinator
+        let attachments: AttachmentCoordinator
+    }
 
     private init() {
         if AppEnvironment.isFake { AppEnvironment.prepareFake() }
-        let store = JSONInboxStore()
-        self.store = store
         settings = SettingsStore.load()
-        inbox = store.load()
-        items = inbox.items
+        if let opened = try? InboxStore.open(at: AppFiles.databaseURL) {
+            store = opened
+        } else {
+            // The messages cannot be kept on disk this time; the app still works and says so.
+            store = try! InboxStore.inMemory()
+            storeProblem = "The message database could not be opened. Messages will not be kept after you close the app."
+        }
+        if let legacy = settings.legacyTopics {
+            if let origin = settings.ntfyOrigin, !legacy.isEmpty { try? store.setSubscribed(origin: origin, topics: legacy) }
+            settings.legacyTopics = nil
+            SettingsStore.save(settings)
+        }
     }
 
     var isPaired: Bool { settings.paired }
 
     /// The one calm line of PLAN section 3.
     var statusLine: String {
-        switch reach {
-        case .unknown: "Checking the relay…"
-        case .home: "Connected to home."
+        switch link {
+        case .live: "Connected to home."
         case .away: "Away from home. History catches up on home Wi-Fi or Tailscale."
+        case .connecting, .stopped: "Checking the relay…"
         }
     }
 
-    // MARK: launch and foreground (PLAN 5.4 steps 1 to 3)
+    /// Channels whose older history could not be fetched completely.
+    var incompleteChannels: [ChannelRecord] { channels.map(\.channel).filter { $0.historyIncompleteBefore != nil && $0.subscribed } }
+
+    // MARK: launch and foreground (PLAN 5.4)
 
     func start() async {
-        guard !isStarting else { return }
-        isStarting = true
-        defer { isStarting = false }
-        await importEvents()
         guard settings.paired else { return }
+        beginObserving()
+        configureServices()
         startMonitoring()
         if !AppEnvironment.isFake { UIApplication.shared.registerForRemoteNotifications() }
+        purgeOnce()
         writeSnapshot()
-        await probeRelay()
-        guard reach == .home else { return }
-        await registerIfNeeded()
-        await flushReceipts()
+        await services?.engine.refresh()
+    }
+
+    private func purgeOnce() {
+        guard !purged else { return }
+        purged = true
+        try? store.expireAttachments()
+        let days: Int? = settings.retentionDays > 0 ? settings.retentionDays : nil
+        for path in (try? store.purge(olderThanDays: days)) ?? [] { AppFiles.remove(path) }
     }
 
     private func startMonitoring() {
         guard monitor == nil, !AppEnvironment.isFake else { return }
         let monitor = NWPathMonitor()
         monitor.pathUpdateHandler = { _ in
-            Task { @MainActor in await AppModel.shared.networkChanged() }
+            Task { @MainActor in await AppModel.shared.services?.engine.nudge() }
         }
         monitor.start(queue: DispatchQueue(label: "net.path", qos: .utility))
         self.monitor = monitor
     }
 
-    private func networkChanged() async {
-        try? await Task.sleep(for: .seconds(1))
-        await probeRelay()
-        guard reach == .home else { return }
-        await registerIfNeeded()
-        await flushReceipts()
+    private func configureServices() {
+        guard services == nil, settings.paired, let ntfyOrigin = settings.ntfyOrigin else { return }
+        if !AppEnvironment.isFake { FileTransfers.shared.reconnect() }
+        let store = store
+        let relay = makeClient()
+        let ntfy = NtfyHTTP(origin: ntfyOrigin, token: { Secrets.store.get(Secrets.ntfyToken) })
+        let registration = RegistrationCoordinator(
+            store: store, relay: relay,
+            device: {
+                let permissions = await AppModel.currentPermissions()
+                return await MainActor.run { AppModel.shared.registrationDevice(permissions) }
+            })
+        let attachments = AttachmentCoordinator(
+            store: store, downloader: FileTransfers.shared,
+            policy: {
+                await MainActor.run {
+                    let model = AppModel.shared
+                    return AttachmentPolicy(
+                        atHome: model.homeSeen, setting: model.settings.autoDownload,
+                        loadOtherSites: model.settings.loadOtherSites, ntfyOrigin: model.settings.ntfyOrigin)
+                }
+            },
+            removeFile: { AppFiles.remove($0) })
+        let engine = SyncEngine(
+            store: store, relay: relay, ntfy: ntfy, folder: SharedFolder(), keys: KeychainSealKeys(),
+            options: SyncOptions(ntfyOrigin: ntfyOrigin),
+            rules: {
+                let channels = ((try? store.channels()) ?? []).filter(\.subscribed)
+                return RulesBuilder.table(
+                    defaults: RuleTable.standard.defaults, channels: channels.map(\.ruleInput), now: InboxStore.now())
+            },
+            onState: { state in Task { @MainActor in AppModel.shared.linkChanged(state) } },
+            onApplied: { result in Task { @MainActor in await AppModel.shared.applied(result) } },
+            onHome: { await AppModel.shared.homeReached() })
+        services = Services(engine: engine, registration: registration, attachments: attachments)
+        Task { await engine.start() }
     }
 
-    func probeRelay() async {
-        guard let client = makeClient() else {
-            reach = .unknown
+    private func linkChanged(_ state: LinkState) {
+        link = state
+        if state == .away { homeSeen = false }
+    }
+
+    private func applied(_ result: ApplyResult) async {
+        for path in result.removedPaths { AppFiles.remove(path) }
+        if result.changed { await services?.attachments.scan() }
+    }
+
+    private func homeReached() async {
+        homeSeen = true
+        await reconcileRegistration()
+        await services?.attachments.scan()
+    }
+
+    // MARK: observing the database
+
+    private func beginObserving() {
+        guard !observing else { return }
+        observing = true
+        restartInbox()
+        let store = store
+        channelsTask = Task { [weak self] in
+            do {
+                for try await value in store.observeChannels() {
+                    self?.channels = value
+                    self?.writeSnapshot()
+                }
+            } catch { self?.storeProblem = error.localizedDescription }
+        }
+        unreadTask = Task { [weak self] in
+            do {
+                for try await value in store.observeUnreadCount() {
+                    self?.unread = value
+                    self?.updateBadge()
+                    self?.writeSnapshot()
+                }
+            } catch { self?.storeProblem = error.localizedDescription }
+        }
+    }
+
+    private func restartInbox() {
+        guard observing else { return }
+        inboxTask?.cancel()
+        let store = store, filter = filter, limit = pageLimit
+        inboxTask = Task { [weak self] in
+            do {
+                for try await page in store.observeInbox(filter: filter, limit: limit) {
+                    self?.rows = page.rows
+                    self?.hasMore = page.next != nil
+                }
+            } catch { self?.storeProblem = error.localizedDescription }
+        }
+    }
+
+    func loadMore() {
+        guard hasMore else { return }
+        pageLimit += Self.pageSize
+        restartInbox()
+    }
+
+    private func runSearch() {
+        let text = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else {
+            searchResults = nil
             return
         }
-        reach = await client.probe() ? .home : .away
-        if reach == .home, let origin = settings.ntfyOrigin {
-            ntfyReachable = await NtfyClient.healthy(origin: origin, token: Secrets.store.get(Secrets.ntfyToken))
-        } else {
-            ntfyReachable = nil
+        let store = store
+        Task {
+            let found = (try? store.search(text)) ?? []
+            if text == searchText.trimmingCharacters(in: .whitespacesAndNewlines) { searchResults = found }
         }
     }
 
@@ -128,22 +264,24 @@ final class AppModel {
         var next = settings
         next.ntfyURL = ntfyOrigin
         next.relayURL = relayOrigin
-        next.topics = Topics.parse(topicsText)
         next.deviceName = UIDevice.current.name
+        // After a reinstall the keychain still holds the old relay token: showing it to the same relay keeps the
+        // subscriptions and the journal. Never to another server.
+        let oldToken = Secrets.store.get(Secrets.relayOrigin) == relayOrigin ? Secrets.store.get(Secrets.relayToken) : nil
         do {
-            let client = GatewayClient(origin: relayOrigin, deviceId: deviceId, token: nil)
+            let client = GatewayClient(origin: relayOrigin, deviceId: deviceId, token: oldToken)
             let reply = try await client.pair(code: code, deviceName: next.deviceName)
-            guard Secrets.store.set(reply.token, for: Secrets.relayToken) else {
+            guard Secrets.store.set(reply.token, for: Secrets.relayToken), Secrets.store.set(relayOrigin, for: Secrets.relayOrigin) else {
                 setupError = "The relay accepted the code, but the keychain would not save the access it gave. Make a new pairing code and try again."
                 return
             }
-        } catch GatewayClient.Failure.unreachable {
+        } catch RelayFailure.unreachable {
             setupError = "The relay cannot be reached. Join the home Wi-Fi or turn Tailscale on, then try again."
             return
-        } catch GatewayClient.Failure.status(let status, let detail) {
-            setupError = status == 403 && detail?.code == "pairing_invalid"
+        } catch RelayFailure.status(let status, let code) {
+            setupError = status == 403 && code == "pairing_invalid"
                 ? "That code is not valid, was used already, or has expired."
-                : "The relay refused the pairing (\(detail?.code ?? "HTTP \(status)"))."
+                : "The relay refused the pairing (\(code ?? "HTTP \(status)"))."
             return
         } catch {
             setupError = "The relay gave an answer this app does not understand."
@@ -154,10 +292,17 @@ final class AppModel {
             setupError = "The keychain would not save the ntfy token. Make a new pairing code and try again."
             return
         }
+        do {
+            try store.setSubscribed(origin: ntfyOrigin, topics: Array(Topics.parse(topicsText).prefix(Topics.maximum)))
+        } catch {
+            setupError = "The channels could not be saved: \(error.localizedDescription)"
+            return
+        }
+        await services?.engine.stop()
+        services = nil
         next.paired = true
         settings = next
         SettingsStore.save(settings)
-        writeSnapshot()
         await requestPermission()
         await start()
     }
@@ -168,106 +313,46 @@ final class AppModel {
         UIApplication.shared.registerForRemoteNotifications()
     }
 
-    // MARK: registration (PLAN 7, reliability 4)
+    // MARK: registration (PLAN 5.5)
 
     func appleTokenReceived(_ hex: String) {
         guard hex != appleToken else { return }
         appleToken = hex
         Task {
-            if reach == .unknown { await probeRelay() }
-            await registerIfNeeded()
+            configureServices()
+            await reconcileRegistration()
         }
     }
 
-    func setTopics(_ topics: [String]) {
-        settings.topics = Array(topics.prefix(Topics.maximum))
-        SettingsStore.save(settings)
-        writeSnapshot()
-        Task {
-            if reach == .unknown { await probeRelay() }
-            await registerIfNeeded()
-        }
+    /// What the relay should know about this phone right now.
+    private func registrationDevice(_ permissions: Permissions) -> RegistrationDevice? {
+        guard settings.paired, let ntfyOrigin = settings.ntfyOrigin,
+              let keyId = Secrets.store.get(Secrets.currentKeyId), let key = Secrets.store.get(Secrets.sealKey(keyId))
+        else { return nil }
+        return RegistrationDevice(
+            appVersion: AppEnvironment.appVersion, bundleId: Bundle.main.bundleIdentifier ?? "",
+            name: settings.deviceName.isEmpty ? nil : settings.deviceName,
+            apple: appleToken.isEmpty ? nil : AppleRegistration(token: appleToken, environment: Self.apsEnvironment()),
+            permissions: permissions, sealing: SealingRegistration(key: key, keyId: keyId), ntfyOrigin: ntfyOrigin)
     }
 
-    /// Sends the registration when something changed or 12 hours passed; queued (and shown as waiting) while away.
-    /// One send at a time: a call that arrives while one is running asks for another pass afterwards, which builds its body
-    /// again from the state at that moment, so an older body can never be sent after a newer one.
-    func registerIfNeeded(force: Bool = false) async {
-        if isRegistering {
-            registrationRerun = true
-            return
+    func reconcileRegistration(force: Bool = false) async {
+        guard let registration = services?.registration else { return }
+        switch await registration.reconcile(force: force) {
+        case .notConfigured: registrationNote = "Not set up yet."
+        case .upToDate:
+            if registrationNote == "Not registered yet." || registrationNote.hasPrefix("Waiting") { registrationNote = "Registered." }
+        case .queued: registrationNote = "Waiting for home: the registration is sent when the relay can be reached."
+        case .registered(let accepted, let rejected):
+            let refused = rejected.isEmpty ? "" : " Refused: " + rejected.map { "\($0.topic) (\($0.reason))" }.joined(separator: ", ") + "."
+            registrationNote = "Registered, \(accepted.count) channels.\(refused)"
+        case .failed(let reason): registrationNote = "The relay refused the registration (\(reason))."
+        case .merged: break
         }
-        isRegistering = true
-        defer { isRegistering = false }
-        var force = force
-        repeat {
-            registrationRerun = false
-            await registerOnce(force: force)
-            force = false
-        } while registrationRerun
+        registrationPending = await registration.isPending()
     }
 
-    private func registerOnce(force: Bool) async {
-        guard settings.paired, let client = makeClient(), let ntfyOrigin = settings.ntfyOrigin else { return }
-        for attempt in 0..<2 {
-            // Rebuilt from the current state before every send, the retry included.
-            guard let keyId = Secrets.store.get(Secrets.currentKeyId), let key = Secrets.store.get(Secrets.sealKey(keyId)) else {
-                registrationNote = "The sealing key is missing from the keychain."
-                return
-            }
-            let permissions = await currentPermissions()
-            var registration = DeviceRegistration(
-                revision: 0, appVersion: AppEnvironment.appVersion, bundleId: Bundle.main.bundleIdentifier ?? "",
-                name: settings.deviceName.isEmpty ? nil : settings.deviceName,
-                apple: appleToken.isEmpty ? nil : AppleRegistration(token: appleToken, environment: Self.apsEnvironment()),
-                permissions: permissions, sealing: SealingRegistration(key: key, keyId: keyId),
-                ntfyOrigin: ntfyOrigin, topics: settings.topics, rules: settings.rules)
-            let fingerprint = Self.fingerprint(registration)
-            let now = Int(Date().timeIntervalSince1970)
-            let changed = fingerprint != settings.registeredFingerprint
-            if attempt == 0 {
-                guard changed || force || now - (settings.registeredAt ?? 0) > 12 * 3600 else {
-                    registrationPending = false
-                    return
-                }
-                registrationPending = changed
-                guard reach == .home else {
-                    registrationNote = "Waiting for home: the registration is sent when the relay can be reached."
-                    return
-                }
-            }
-            settings.revision += 1
-            SettingsStore.save(settings)
-            registration.revision = settings.revision
-            do {
-                let reply = try await client.register(registration)
-                if reply.applied {
-                    settings.registeredFingerprint = fingerprint
-                    settings.registeredAt = now
-                    SettingsStore.save(settings)
-                    registrationPending = false
-                    let rejected = reply.rejected.isEmpty ? "" : " Refused: " + reply.rejected.map { "\($0.topic) (\($0.reason))" }.joined(separator: ", ") + "."
-                    registrationNote = "Registered, revision \(reply.revision), \(reply.accepted.count) channels.\(rejected)"
-                    return
-                }
-                // The relay holds a newer revision (for example after a reinstall): rise above it and send again.
-                settings.revision = max(settings.revision, reply.revision)
-            } catch GatewayClient.Failure.unreachable {
-                reach = .away
-                registrationNote = "Waiting for home: the relay did not answer."
-                return
-            } catch GatewayClient.Failure.status(let status, let detail) {
-                registrationNote = "The relay refused the registration (\(detail?.reason ?? detail?.code ?? "HTTP \(status)"))."
-                return
-            } catch {
-                registrationNote = "The relay's answer could not be read."
-                return
-            }
-        }
-        registrationNote = "The relay keeps a newer registration; trying again later."
-    }
-
-    private func currentPermissions() async -> Permissions {
+    nonisolated static func currentPermissions() async -> Permissions {
         if AppEnvironment.isFake { return Permissions(alerts: true, timeSensitive: true) }
         let s = await UNUserNotificationCenter.current().notificationSettings()
         let allowed = [.authorized, .provisional, .ephemeral].contains(s.authorizationStatus)
@@ -279,14 +364,73 @@ final class AppModel {
         ProbeModel.embeddedApsEnvironment() == "development" ? "development" : "production"
     }
 
-    private static func fingerprint(_ registration: DeviceRegistration) -> String {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        let data = (try? encoder.encode(registration)) ?? Data()
-        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    // MARK: channels
+
+    func follow(_ text: String) {
+        let added = Topics.parse(text)
+        guard !added.isEmpty else { return }
+        var seen = Set<String>()
+        setTopics((((try? store.subscribedTopics()) ?? []) + added).filter { seen.insert($0).inserted })
     }
 
-    // MARK: test, receipts
+    func unfollow(topic: String) {
+        setTopics(((try? store.subscribedTopics()) ?? []).filter { $0 != topic })
+    }
+
+    private func setTopics(_ topics: [String]) {
+        guard let origin = settings.ntfyOrigin else { return }
+        do { try store.setSubscribed(origin: origin, topics: Array(topics.prefix(Topics.maximum))) } catch {
+            storeProblem = error.localizedDescription
+            return
+        }
+        Task {
+            await services?.engine.topicsChanged()
+            await reconcileRegistration()
+        }
+    }
+
+    func updateChannel(_ id: Int64, _ edit: ChannelEdit) {
+        do { try store.updateChannel(id: id, edit) } catch {
+            storeProblem = error.localizedDescription
+            return
+        }
+        Task { await reconcileRegistration() }
+        writeSnapshot()
+    }
+
+    /// Mutes for `hours`, or until turned back on (`nil`); `0` unmutes.
+    func mute(_ id: Int64, hours: Int?) {
+        let until: Int? = hours == 0 ? nil : InboxStore.now() + (hours.map { $0 * 3600 } ?? 10 * 365 * 86400)
+        updateChannel(id, ChannelEdit(muteUntil: Optional<Int?>.some(until)))
+    }
+
+    // MARK: settings
+
+    func setRetention(days: Int) {
+        settings.retentionDays = days
+        SettingsStore.save(settings)
+        purged = false
+        purgeOnce()
+    }
+
+    func setAutoDownload(_ value: AutoDownload) {
+        settings.autoDownload = value
+        SettingsStore.save(settings)
+        Task { await services?.attachments.scan() }
+    }
+
+    func setLoadOtherSites(_ value: Bool) {
+        settings.loadOtherSites = value
+        SettingsStore.save(settings)
+        Task { await services?.attachments.scan() }
+    }
+
+    func checkNtfy() async {
+        guard let origin = settings.ntfyOrigin else { return }
+        ntfyReachable = await NtfyClient.healthy(origin: origin, token: Secrets.store.get(Secrets.ntfyToken))
+    }
+
+    // MARK: test
 
     func sendTest() async {
         guard let client = makeClient(), !isSendingTest else { return }
@@ -302,105 +446,60 @@ final class AppModel {
             testNote = "Queued as number \(seq). Waiting for it to arrive…"
             for attempt in 0..<10 {
                 if attempt > 0 { try? await Task.sleep(for: .seconds(1)) }
-                await importEvents()
-                if items.contains(where: { $0.seq == seq && $0.topic.hasSuffix("-test") }) {
+                await services?.engine.refresh()
+                if let page = try? store.inboxPage(limit: 20), page.rows.contains(where: { $0.seq == seq && $0.topic.hasSuffix("-test") }) {
                     testNote = "It arrived."
                     return
                 }
             }
             testNote = "Sent. It has not arrived yet; check that notifications are on."
-        } catch GatewayClient.Failure.unreachable {
-            reach = .away
+        } catch RelayFailure.unreachable {
             testNote = "The relay cannot be reached from here."
-        } catch GatewayClient.Failure.status(let status, let detail) {
-            testNote = status == 429 ? "Too many tests. Wait a minute." : "The relay refused the test (\(detail?.code ?? "HTTP \(status)"))."
+        } catch RelayFailure.status(let status, let code) {
+            testNote = status == 429 ? "Too many tests. Wait a minute." : "The relay refused the test (\(code ?? "HTTP \(status)"))."
         } catch {
             testNote = "The relay's answer could not be read."
         }
     }
 
-    /// Receipts the extension wrote, sent when home; each file is deleted once the relay accepted it.
-    func flushReceipts() async {
-        guard let client = makeClient() else { return }
-        let names = SharedFiles.list("Receipts").filter { $0.hasSuffix(".json") }.prefix(500)
-        var sent: [(String, ReceiptFile)] = []
-        for name in names {
-            if let data = SharedFiles.read(name, in: "Receipts"), let r = try? JSONDecoder().decode(ReceiptFile.self, from: data) {
-                sent.append((name, r))
-            } else {
-                SharedFiles.remove(name, in: "Receipts")
-            }
-        }
-        guard !sent.isEmpty else { return }
-        do {
-            try await client.receipts(ReceiptsRequest(contiguous: settings.contiguousSeq, items: sent.map { $0.1 }))
-            for (name, _) in sent { SharedFiles.remove(name, in: "Receipts") }
-        } catch {
-            // Kept for the next time the relay can be reached.
-        }
+    // MARK: messages
+
+    func markRead(_ id: Int64) { try? store.markRead(id: id) }
+    func markUnread(_ id: Int64) { try? store.markUnread(id: id) }
+    func markAllRead(channel: Int64? = nil) { try? store.markAllRead(channel: channel) }
+
+    func delete(_ id: Int64) {
+        if let path = try? store.deleteMessage(id: id) { AppFiles.remove(path) }
     }
 
-    // MARK: events (PLAN 5.4 step 1)
+    // MARK: attachments (PLAN 5.8)
 
-    func importEvents() async {
-        guard !isImporting else { return }
-        isImporting = true
-        defer { isImporting = false }
-        let batch = await Task.detached(priority: .utility) { EventImporter.read() }.value
-        let origin = settings.ntfyOrigin ?? ""
-        let device = Secrets.store.get(Secrets.deviceId) ?? ""
-        var changed = false
-        for imported in batch.files.sorted(by: { $0.file.at < $1.file.at }) {
-            var file = imported.file
-            if !origin.isEmpty, !device.isEmpty {
-                file.notificationId = Identifiers.notificationId(
-                    deviceId: device, origin: origin, topic: file.event.t, logicalId: file.event.l)
-            }
-            if inbox.apply(file) { changed = true }
-        }
-        if changed {
-            do {
-                try store.save(inbox)
-            } catch {
-                lastImportError = "Could not save messages: \(error.localizedDescription)"
-                return
-            }
-        }
-        lastImportError = nil
-        items = inbox.items
-        EventImporter.discard(batch.files.map(\.name) + batch.unreadable + batch.probes.dropLast())
-        if changed {
-            writeSnapshot()
-            updateBadge()
-        }
+    func downloadAttachment(_ messageId: Int64) {
+        Task { _ = await services?.attachments.request(messageId: messageId) }
     }
 
-    func markRead(_ item: InboxItem) {
-        inbox.markRead(id: item.id)
-        try? store.save(inbox)
-        items = inbox.items
-        writeSnapshot()
-        updateBadge()
+    func cancelAttachment(_ messageId: Int64) {
+        Task { await services?.attachments.cancel(messageId: messageId) }
     }
 
-    private func writeSnapshot() {
-        guard settings.paired else { return }
-        SnapshotWriter.write(settings: settings, items: inbox)
+    func attachmentFinished(messageId: Int64, path: String, result: DownloadResult) async {
+        configureServices()
+        await services?.attachments.finished(messageId: messageId, path: path, result: result)
     }
 
-    private func updateBadge() {
-        guard !AppEnvironment.isFake else { return }
-        let count = inbox.unreadCount
-        Task { try? await UNUserNotificationCenter.current().setBadgeCount(count) }
+    func clearDownloads() {
+        for path in (try? store.clearDownloads()) ?? [] { AppFiles.remove(path) }
     }
 
     // MARK: notification taps
 
     func handleResponse(action: String, eventId: String?) async {
-        await importEvents()
-        guard let eventId, let item = items.first(where: { $0.eventId == eventId }) else { return }
-        markRead(item)
-        let buttons = item.actions.enumerated().filter { $0.element.isSupported }.prefix(ActionCategory.maxButtons)
+        configureServices()
+        await services?.engine.refresh()
+        guard let eventId, let detail = try? store.message(eventId: eventId) else { return }
+        try? store.markRead(id: detail.row.id)
+        pendingOpen = detail.row.id
+        let buttons = detail.actions.enumerated().filter { $0.element.isSupported }.prefix(ActionCategory.maxButtons)
         guard let last = action.split(separator: ".").last, let index = Int(last), index < buttons.count else { return }
         let picked = Array(buttons)[index]
         let button = picked.element
@@ -416,6 +515,31 @@ final class AppModel {
         default:
             break  // `http` buttons open the app on the list; running them is a later work package.
         }
+    }
+
+    // MARK: snapshot for the extension, badge
+
+    /// One write at a time, in order, so an older picture never replaces a newer one.
+    private func writeSnapshot() {
+        guard settings.paired else { return }
+        let settings = settings, store = store, coordinator = services?.registration
+        let previous = snapshotTask
+        snapshotTask = Task {
+            await previous?.value
+            let rules = (try? await coordinator?.currentRules(defaults: RuleTable.standard.defaults)) ?? .standard
+            await Task.detached(priority: .utility) {
+                let channels = ((try? store.channels()) ?? []).filter(\.subscribed)
+                let unread = (try? store.unreadNotificationIds()) ?? []
+                let badge = (try? store.unreadCount()) ?? unread.count
+                SnapshotWriter.write(settings: settings, channels: channels, rules: rules, unread: unread, badge: badge)
+            }.value
+        }
+    }
+
+    private func updateBadge() {
+        guard !AppEnvironment.isFake else { return }
+        let count = unread
+        Task { try? await UNUserNotificationCenter.current().setBadgeCount(count) }
     }
 
     // MARK: identity

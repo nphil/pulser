@@ -25,7 +25,7 @@ Do not re-publish either address; that is nphil's decision.
 | `docs/ARCHITECTURE.md`, `docs/HANDOFF.md` | how the code is laid out now; what is done, in flight, untested |
 | `Config/Brand.xcconfig`, `project.yml` | display name and fixed identifiers; XcodeGen project |
 | `App/`, `NotificationService/`, `Shared/`, `UITests/` | the app, the extension (opens sealed pushes), code compiled into both, the first-run UI test |
-| `Packages/InboxCore`, `Packages/InboxStore` | pure Swift logic (Linux-testable); GRDB database |
+| `Packages/InboxCore`, `Packages/InboxStore` | pure Swift logic (Linux-testable); GRDB database, sync engine, registration and attachment coordinators |
 | `tools/check_brand.py` | fails if the brand word appears outside the allowlist |
 | `.github/workflows/`, `.gitea/workflows/` | Mac build (GitHub) and Linux checks (forge) |
 | `docs/research/` | seven evidence files behind the plan (read-only reference) |
@@ -40,7 +40,9 @@ Do not re-publish either address; that is nphil's decision.
 
 - Swift 6.2 is at `~/toolchains/swift/usr/bin` (add to `PATH`). Before every push touching the package:
   `swift test --package-path Packages/InboxCore --scratch-path $CODY_SCRATCH/inboxcore-build`, then delete that scratch dir.
-  `InboxStore` needs `libsqlite3-dev` to test on Linux; CI tests it on the Mac.
+  `InboxStore` needs the sqlite3 headers to test on Linux; CI tests it on the Mac. Without root, fetch `libsqlite3-dev` and `libsqlite3-0` with
+  `apt-get download` into `$CODY_SCRATCH/sq`, extract them (`dpkg -x`), then
+  `CPATH=$S/inc LIBRARY_PATH=$S/lib LD_LIBRARY_PATH=$S/lib swift test --package-path Packages/InboxStore --scratch-path $CODY_SCRATCH/store-build` (S = that folder).
 - TestFlight: `gh workflow run testflight.yml -R nphil/pulser -f ref=main -f upload=false|true` (only with nphil's go-ahead for upload; `docs/HANDOFF.md`).
 - App icon: `python3 tools/make_app_icon.py` regenerates `Resources/Assets.xcassets` from `Design/AppIcon/icon-beacon.svg` (needs Chromium + Pillow).
 - Gates: `python3 -B tools/check_themes.py Resources/themes.json` and `python3 -B tools/check_brand.py`.

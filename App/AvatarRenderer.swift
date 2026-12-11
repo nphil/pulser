@@ -1,4 +1,5 @@
 import InboxCore
+import InboxStore
 import UIKit
 
 /// The picture shown on a channel's alerts (PLAN 5.7): 256 px, square, opaque, a solid tile in the channel's hue with a
@@ -36,16 +37,13 @@ enum AvatarRenderer {
 
 /// Writes what the extension reads: `Snapshot/channels.json`, `Snapshot/state.json` and `Avatars/`.
 enum SnapshotWriter {
-    static func write(settings: AppSettings, items: InboxItems) {
-        var topics = settings.topics
-        for item in items.items where !topics.contains(item.topic) { topics.append(item.topic) }
+    static func write(settings: AppSettings, channels records: [ChannelRecord], rules: RuleTable, unread: [String], badge: Int) {
         var channels: [String: ChannelInfo] = [:]
-        for topic in topics { channels[topic] = .standard(topic: topic) }
+        for record in records { channels[record.topic] = record.info }
         let channelSnapshot = ChannelsSnapshot(
-            channels: channels, rules: settings.rules, origin: settings.ntfyOrigin, channelIconsOnAlerts: settings.channelIconsOnAlerts)
+            channels: channels, rules: rules, origin: settings.ntfyOrigin, channelIconsOnAlerts: settings.channelIconsOnAlerts)
         if let data = try? JSONEncoder().encode(channelSnapshot) { try? SharedFiles.replace(data, name: "channels.json", in: "Snapshot") }
-        let unread = items.items.filter { !$0.read }.map(\.id)
-        let state = StateSnapshot(badge: unread.count, unread: unread)
+        let state = StateSnapshot(badge: badge, unread: unread)
         if let data = try? JSONEncoder().encode(state) { try? SharedFiles.replace(data, name: "state.json", in: "Snapshot") }
         for (topic, info) in channels where !SharedFiles.exists("\(topic).png", in: "Avatars") {
             if let png = AvatarRenderer.png(icon: info.icon, hue: info.hue) { try? SharedFiles.replace(png, name: "\(topic).png", in: "Avatars") }
