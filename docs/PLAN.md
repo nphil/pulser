@@ -339,16 +339,18 @@ Every alert uses this style.
 - **Avatar file.** The app renders `Avatars/<channel id>.png` (256 px, square, opaque, full bleed) whenever a channel's icon or
   colour changes, and for every channel at first run. Symbol or emoji: a solid tile in the channel's hue at a fixed lightness
   (chosen so a white glyph meets 3:1) with the glyph in white, centred inside the middle 62 %, like an app icon. It does not
-  change with the theme. Picture: the picture scaled to fill. iOS is expected to crop the picture to a circle `[VERIFY]` in WP0.3;
-  keep everything important inside the middle 62 % either way.
+  change with the theme. Picture: the picture scaled to fill. **Seen on the phone 2026-12-11: iOS crops it to a circle** and puts
+  the app's icon as a small rounded badge on its lower right; keep everything important inside the middle 62 %.
 - **Custom picture.** Customise offers symbol, emoji or **Picture** (from Photos or Files, or pasted). It is stored at 512 px in
   the app's own container and rendered to the avatar file.
 - **Extension.** Build an `INPerson` (handle = channel id, display name = channel name, image = the avatar file's data), an
   incoming `INSendMessageIntent` whose conversation id is the thread id, donate the interaction, then
   `content.updating(from: intent)`. If the avatar is missing or the update throws, deliver the plain notification
   (title = channel name). Never download a picture in the extension for this: it only reads the file.
-- **Text layout `[VERIFY]` in WP0.3.** Expected: the channel's name on the first line, the message title under it, then the
-  body. If iOS drops the subtitle in this style, the body becomes the title, a line break, then the message.
+- **Text layout (seen on the phone 2026-12-11, probe build 104).** The sender name (channel name) replaces the alert title; the
+  pushed title ("Test") was not shown, only the body. So the extension composes: sender = channel name; if the message has a
+  title, the body is set to the message title, a line break, then the message (try `subtitle` once in WP1.3 and keep it only if
+  it shows). iOS 27 grouped the alert under "Priority Notifications" with a "TIME SENSITIVE" label: expected, record per alert.
 - **Switches.** "Channel icons on alerts" in Settings › Notifications (on) and "Show this icon on alerts" per channel (on).
   Off means the plain style with the app's own icon.
 - **To check on the phone (WP1.4):** the picture shows on the lock screen, as a banner and in Notification Center; alerts still
