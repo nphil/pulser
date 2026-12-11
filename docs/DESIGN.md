@@ -31,3 +31,14 @@ How the app looks and how to keep it that way. The approved look is `docs/design
 - Take colours from `@Environment(\.theme)`, sizes from `Space`/`Size`/`Radius`; no raw values (the brand gate enforces it).
 - Rows are `Equatable` and get pre-built models from `App/Models`; decisions live in `InboxCore` with a Linux test.
 - Add an accessibility identifier for anything a UI test must find; add the screen to `tour` in `UITests/Support.swift`.
+
+## Performance rules (smooth scrolling)
+Each rule is copied from an app that already scrolls at 120 fps; the techniques are listed in `/data/home/tmp/pulser-smooth-scroll.md`.
+- `CADisableMinimumFrameDurationOnPhone` is on, so the phone may run 120 Hz (Marquee, HomeLabber).
+- Rows are `Equatable` pre-built models in lazy lists with stable ids; no store read in a list body (Marquee, Stashy).
+- One minute ticker for every time on screen; times and Markdown are prepared in the row model (Stashy).
+- Images are downsampled off the main thread, cached with a cost, read synchronously from the cache (HomeLabber GlyphCache).
+- Scroll state is a plain flag, not observed (Marquee ScrollChrome).
+- No blur or shadow inside scrolling content; the backdrop is static and cached.
+- ScrollMonitor (Settings > Diagnostics) reports p95, hitch % and severe frames.
+Not yet done: prefetching next rows, and the 500-message fling UI test with `XCTOSSignpostMetric.scrollDecelerationMetric`.
