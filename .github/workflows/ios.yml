@@ -5,6 +5,7 @@ on:
     paths:
       - App/**
       - NotificationService/**
+      - UITests/**
       - Shared/**
       - Packages/**
       - Resources/**
@@ -146,3 +147,126 @@ jobs:
           name: App-ipa
           path: App.ipa
           if-no-files-found: error
+
+  # First run against the in-app fake ntfy and relay (App/Testing/FakeServer.swift); the shots are the `screens` artifact.
+  ui:
+    name: UI tests
+    needs: [core, app]
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Generate project
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
+          xcodegen generate
+
+      - name: Resolve Swift packages
+        run: |
+          for attempt in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies \
+                 -project App.xcodeproj \
+                 -scheme App \
+                 -clonedSourcePackagesDirPath build/SourcePackages; then
+              exit 0
+            fi
+            echo "Package resolution failed (attempt $attempt of 3)."
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      - name: Boot an iOS 27 iPhone simulator
+        id: simulator
+        run: |
+          UDID=$(xcrun simctl list -j devices available | python3 -c '
+          import json, sys
+          found = None
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              if "iOS-27" not in runtime:
+                  continue
+              for device in devices:
+                  if "iPhone" not in device["name"]:
+                      continue
+                  if device["name"] == "iPhone 18 Pro":
+                      print(device["udid"])
+                      raise SystemExit
+                  found = found or device["udid"]
+          if not found:
+              raise SystemExit("No iPhone simulator on iOS 27")
+          print(found)
+          ')
+          xcrun simctl boot "$UDID"
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Build for testing
+        env:
+          UDID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          set +e
+          xcodebuild build-for-testing \
+            -project App.xcodeproj \
+            -scheme App \
+            -destination "id=$UDID" \
+            -derivedDataPath build/DD-sim \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            2>&1 | tee xcodebuild-build.log | xcbeautify
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          if grep -qE '\.swift:[0-9]+:[0-9]+: error: ' xcodebuild-build.log; then
+            grep -E '\.swift:[0-9]+:[0-9]+: error: ' xcodebuild-build.log | sort -u \
+              | sed -E "s#^${GITHUB_WORKSPACE}/##" \
+              | sed -E 's#^(.+):([0-9]+):([0-9]+): error: (.*)$#::error file=\1,line=\2,col=\3::\4#'
+          fi
+          exit "$STATUS"
+
+      # A failed test runs once more: the preview simulator sometimes stalls app launch under load.
+      - name: UI tests and screenshots
+        env:
+          UDID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          mkdir -p screens
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance light
+          set +e
+          TEST_RUNNER_SCREENS_DIR="$PWD/screens" xcodebuild test-without-building \
+            -project App.xcodeproj \
+            -scheme App \
+            -destination "id=$UDID" \
+            -derivedDataPath build/DD-sim \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            -resultBundlePath build/UITests.xcresult \
+            -retry-tests-on-failure -test-iterations 2 \
+            -only-testing:UITests \
+            2>&1 | tee xcodebuild-test.log | xcbeautify
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          if grep -qE '\.swift:[0-9]+:[0-9]+: error: ' xcodebuild-test.log; then
+            grep -E '\.swift:[0-9]+:[0-9]+: error: ' xcodebuild-test.log | sort -u \
+              | sed -E "s#^${GITHUB_WORKSPACE}/##" \
+              | sed -E 's#^(.+):([0-9]+):([0-9]+): error: (.*)$#::error file=\1,line=\2,col=\3::\4#'
+          fi
+          exit "$STATUS"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens
+          path: screens/
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v7
+        if: failure() || cancelled()
+        with:
+          name: UITests-logs
+          path: |
+            xcodebuild-build.log
+            xcodebuild-test.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v7
+        if: failure() || cancelled()
+        with:
+          name: UITests-xcresult
+          path: build/UITests.xcresult
+          if-no-files-found: ignore

@@ -66,6 +66,8 @@ targets:
           - remote-notification
         NSUserActivityTypes:
           - INSendMessageIntent
+        # The relay and the ntfy server are on the home network; iOS asks once before the app may talk to them.
+        NSLocalNetworkUsageDescription: Reaches your home server and notification relay.
         CFBundleURLTypes:
           - CFBundleURLName: $(APP_BUNDLE_ID)
             CFBundleURLSchemes:
@@ -83,6 +85,9 @@ targets:
         PRODUCT_MODULE_NAME: App
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         GENERATE_INFOPLIST_FILE: NO
+    scheme:
+      testTargets:
+        - UITests
 
   NotificationService:
     type: app-extension
@@ -92,6 +97,8 @@ targets:
         excludes:
           - Info.plist
       - path: Shared
+    dependencies:
+      - package: InboxCore
     entitlements:
       path: NotificationService/NotificationService.entitlements
       properties:
@@ -115,3 +122,17 @@ targets:
         PRODUCT_MODULE_NAME: NotificationService
         PRODUCT_BUNDLE_IDENTIFIER: $(EXTENSION_BUNDLE_ID)
         GENERATE_INFOPLIST_FILE: NO
+
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: App
+        TARGETED_DEVICE_FAMILY: "1"

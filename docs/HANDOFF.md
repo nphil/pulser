@@ -6,6 +6,13 @@
 
 - WP0.3 build half: probe app + extension, Beacon app icon (`tools/make_app_icon.py`), `.github/workflows/testflight.yml`.
 
+- WP1.3 app spine (written without a Mac, proven only by CI and the vector tests; nothing of it has run on a phone): `InboxCore` logic
+  (ids, planner, sealed push, ntfy wire, local policy, inbox items, relay DTOs) passes every vector in `Packages/InboxCore/Tests/Vectors`
+  byte for byte on Linux; the extension opens the seal and builds the alert; the app pairs, registers, shows the list, "Send a test".
+  First-run UI test with screenshots (artifact `screens`) runs in `ios.yml` job `ui` against the in-app fake server.
+  Not yet: live ntfy stream and journal catch-up (WP2.3), database (WP2.2, the list is a JSON file for now), `http` buttons, background delete/clear,
+  themes. The checks WP1.4 must do on the phone are rows D1 to D12 in `docs/DEVICE-TEST.md`.
+
 ## In flight
 - Build 104 (0.1.0) is uploaded and processed (VALID) in App Store Connect, uploaded 2026-12-11 with nphil's go-ahead. Next: install it from TestFlight on his phone and run the push test.
 
