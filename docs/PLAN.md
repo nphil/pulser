@@ -577,7 +577,7 @@ Each package lists Acceptance. "CI green" means the forge checks and the GitHub 
 | 3.4 | One channel, Message sheet (Markdown), file attachments in the app (5.8: thumbnail and chip, every state, automatic download at home, Quick Look, Save, Share). Add an attachment card and a file chip to the mock board first | same, plus fake-server tests for each state and a device check that a PDF, a text log, a zip and a 200 MB video each open or save |
 | 3.5 | Search | same |
 | 3.6 | Settings hub and pages, Appearance with the theme grids | same, plus the 40-theme gallery |
-| 3.7 | First run, launch screen, app icon (Nitin's pick) | same |
+| 3.7 | First run, launch screen, app icon (Nitin's pick); **QR setup (Nitin, 2026-12-11: setting up Isabel and others must be seamless)**: on HomeLabber's relay page, "Add a phone" asks for a name and ticks which channels that person gets, then shows a QR code. Scanning it with the iPhone camera opens Pulser (universal link or `pulser://setup`) already filled in: relay address, one-time pairing code, ntfy server, and that person's own ntfy login, which HomeLabber holds encrypted per person and hands over only inside the pairing reply (never in the QR). The person only taps "Allow notifications" and sees a test alert. Needs: relay API (pairing reply carries ntfy origin, login and channel list), relay page, a per-person ntfy login (`<name>-phone`, read access to the chosen channels only; creating it needs Nitin's OK on the server), the app's scanner/URL handler. Must be on home Wi-Fi or Tailscale while scanning | same, plus a device check: a second iPhone set up by scan alone in under a minute |
 | 3.8 | `docs/DESIGN.md`; add the app to the Lucent adoption ledger (`skill://design-language`) with language version, profile, tier and evidence | **Gate G2: Nitin reviews the screenshot set beside the mocks** |
 
 ### Phase 4: notification polish
@@ -607,7 +607,7 @@ Each package lists Acceptance. "CI green" means the forge checks and the GitHub 
 phone when home is down; the home Kuma watches the VPS one. ·
 6.2 A relay row in the HomeLabber iPhone and Android apps (Settings › Monitoring, status chip, short detail screen). ·
 6.3 Compose and publish from the app, with a photo or file attached (replaces the retired PushNote). ·
-6.4 Pairing by QR code. ·
+6.4 Moved into WP3.7 (QR setup, Nitin 2026-12-11). ·
 6.5 Widgets, a Control Center "mute for an hour", Shortcuts, and a Focus filter that tells the relay which channels to hold. ·
 6.6 Isabel's iPhone as a real user (her own pairing and channels; her install comes free with TestFlight in WP0.3). ·
 6.7 Removed: rule changes cannot travel over ntfy now that it is internal-only. Tailscale on the phone is the way to reach home. ·
