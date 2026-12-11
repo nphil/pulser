@@ -296,7 +296,7 @@ final class AppModel {
         }
         guard !sent.isEmpty else { return }
         do {
-            try await client.receipts(ReceiptsRequest(contiguous: settings.contiguousSeq, items: sent.map(\.1)))
+            try await client.receipts(ReceiptsRequest(contiguous: settings.contiguousSeq, items: sent.map { $0.1 }))
             for (name, _) in sent { SharedFiles.remove(name, in: "Receipts") }
         } catch {
             // Kept for the next time the relay can be reached.
