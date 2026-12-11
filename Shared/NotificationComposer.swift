@@ -77,7 +77,14 @@ enum NotificationComposer {
         // 4. The files for the app: one event and one receipt, both new.
         let at = Int(now.timeIntervalSince1970 * 1000)
         let thread = base.threadIdentifier.isEmpty ? Identifiers.threadId(origin: origin, topic: event.t) : base.threadIdentifier
-        let eventFile = EventFile(s: envelope.s, notificationId: notificationId, threadId: thread, at: at, event: event)
+        // Action headers and bodies may be credentials: they go to the keychain, never into App Group files.
+        let (sharedEvent, actionSecrets) = event.redactingActionSecrets()
+        if !actionSecrets.isEmpty {
+            let stored = (try? JSONEncoder().encode(actionSecrets)).flatMap { String(data: $0, encoding: .utf8) }
+                .map { Secrets.store.set($0, for: ActionSecret.account(eventId: event.e)) } ?? false
+            if !stored { finding.note = "could not keep action details in the keychain" }
+        }
+        let eventFile = EventFile(s: envelope.s, notificationId: notificationId, threadId: thread, at: at, event: sharedEvent)
         do {
             if let data = try? JSONEncoder().encode(eventFile) { try SharedFiles.writeNew(data, name: "\(safe(event.e)).json", in: "Events") }
             let receipt = ReceiptFile(s: envelope.s, e: event.e, at: at)

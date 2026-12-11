@@ -35,7 +35,27 @@ final class FirstRunTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 20), "The test message did not arrive in the list")
         XCTAssertTrue(row.label.contains("Test from the app"), "Unexpected row: \(row.label)")
         XCTAssertFalse(app.staticTexts["inbox.empty"].exists)
+        XCTAssertEqual(app.staticTexts["inbox.testNote"].label, "It arrived.")
         try snap("04-list-with-test-message")
+    }
+
+    /// The keychain refuses every write: setup must say so and stay open, not claim success.
+    @MainActor
+    func testKeychainFailureKeepsSetupOpen() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-fakeServer", "YES", "-failKeychain", "YES"]
+        app.launch()
+        let ntfyURL = app.textFields["setup.ntfy.url"]
+        XCTAssertTrue(ntfyURL.waitForExistence(timeout: 30))
+        fill(ntfyURL, "https://ntfy.fake")
+        fill(app.textFields["setup.relay.url"], "https://relay.fake")
+        fill(app.textFields["setup.relay.code"], "ABCD-EFGH")
+        app.buttons["setup.connect"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["setup.error"].waitForExistence(timeout: 15), "No keychain error was shown")
+        XCTAssertTrue(app.buttons["setup.connect"].exists, "Setup closed although nothing could be saved")
+        XCTAssertFalse(app.buttons["inbox.sendTest"].exists)
+        try snap("05-keychain-failure")
     }
 
     @MainActor
