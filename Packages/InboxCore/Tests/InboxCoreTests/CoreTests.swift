@@ -101,6 +101,28 @@ import Testing
             event: SealedEvent(e: id, t: topic, l: logical ?? id, ts: ts, ti: title, m: "m", lv: .active, ev: ev))
     }
 
+    @Test func itemKeepsJournalSequence() {
+        var items = InboxItems()
+        items.apply(EventFile(s: 1051, notificationId: "n", threadId: "t", at: 5, event: SealedEvent(e: "e1", t: "x-test", l: "e1", ts: 1)))
+        #expect(items.items.first?.seq == 1051)
+    }
+
+    @Test func redactionKeepsCredentialsOutOfTheSharedEvent() throws {
+        let ac = [
+            NtfyAction(action: "view", label: "Open", url: "https://x.example/a"),
+            NtfyAction(action: "http", label: "Go", url: "https://x.example/b", headers: ["Authorization": "Bearer s3cret"], body: "{\"k\":\"s3cret\"}"),
+        ]
+        let (shared, secrets) = SealedEvent(e: "e1", t: "media", l: "l1", ts: 1, ac: ac).redactingActionSecrets()
+        let json = String(decoding: try JSONEncoder().encode(shared), as: UTF8.self)
+        #expect(!json.contains("s3cret"))
+        #expect(shared.ac?.map(\.label) == ["Open", "Go"])
+        #expect(shared.ac?[1].url == "https://x.example/b")
+        #expect(secrets.count == 2)
+        #expect(secrets[1].headers?["Authorization"] == "Bearer s3cret")
+        #expect(secrets[1].body == "{\"k\":\"s3cret\"}")
+        #expect(SealedEvent(e: "e2", t: "t", l: "l", ts: 1, ac: [ac[0]]).redactingActionSecrets().secrets.isEmpty)
+    }
+
     @Test func keepsTheNewestRevision() {
         var items = InboxItems()
         let r1 = items.apply(Self.file("e1", logical: "job", ts: 10, title: "first"))

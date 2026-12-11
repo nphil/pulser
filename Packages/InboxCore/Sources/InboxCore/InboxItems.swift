@@ -17,12 +17,14 @@ public struct InboxItem: Codable, Sendable, Equatable, Identifiable {
     public var click: String?
     public var receivedAt: Int     // Unix milliseconds
     public var read: Bool
+    /// The relay journal sequence the event came with (push or journal), when it had one.
+    public var seq: Int?
 
     init(file: EventFile) {
         let e = file.event
         id = file.notificationId; eventId = e.e; topic = e.t; logicalId = e.l; time = e.ts
         title = e.ti; message = e.m; priority = e.p; tags = e.tg ?? []; level = e.lv; truncated = e.tr == true
-        actions = e.ac ?? []; click = e.cl; receivedAt = file.at; read = false
+        actions = e.ac ?? []; click = e.cl; receivedAt = file.at; read = false; seq = file.s
     }
 }
 

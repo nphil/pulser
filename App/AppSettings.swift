@@ -48,7 +48,7 @@ enum AppEnvironment {
     /// Fresh state for every fake launch, in folders of the app's own.
     static func prepareFake() {
         #if DEBUG
-        Secrets.store = MemorySecrets()
+        Secrets.store = UserDefaults.standard.bool(forKey: "failKeychain") ? FailingSecrets() : MemorySecrets()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("fake-group", isDirectory: true)
         try? FileManager.default.removeItem(at: root)
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

@@ -13,6 +13,8 @@
   Not yet: live ntfy stream and journal catch-up (WP2.3), database (WP2.2, the list is a JSON file for now), `http` buttons, background delete/clear,
   themes. The checks WP1.4 must do on the phone are rows D1 to D12 in `docs/DEVICE-TEST.md`.
 
+- Pre-device review fixes: registration is one send at a time and rebuilt from current state before every send or retry; every keychain write in setup is checked (failure keeps setup open with the reason); no action headers or bodies in App Group files; "Send a test" matches the returned sequence number and a `-test` topic.
+
 ## In flight
 - Build 104 (0.1.0) is uploaded and processed (VALID) in App Store Connect, uploaded 2026-12-11 with Nitin's go-ahead. Next: install it from TestFlight on his phone and run the push test.
 

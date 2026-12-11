@@ -60,3 +60,10 @@ final class MemorySecrets: SecretStore, @unchecked Sendable {
 
     func remove(_ account: String) { lock.withLock { values[account] = nil } }
 }
+
+/// For UI tests only: a keychain that refuses every write.
+final class FailingSecrets: SecretStore, @unchecked Sendable {
+    func get(_ account: String) -> String? { nil }
+    func set(_ value: String, for account: String) -> Bool { false }
+    func remove(_ account: String) {}
+}

@@ -31,6 +31,8 @@ final class AppModel {
     @ObservationIgnored private var monitor: NWPathMonitor?
     @ObservationIgnored private var isStarting = false
     @ObservationIgnored private var isImporting = false
+    @ObservationIgnored private var isRegistering = false
+    @ObservationIgnored private var registrationRerun = false
 
     private init() {
         if AppEnvironment.isFake { AppEnvironment.prepareFake() }
@@ -119,8 +121,10 @@ final class AppModel {
         }
         isConnecting = true
         defer { isConnecting = false }
-        let deviceId = ensureDeviceId()
-        _ = ensureSealingKey()
+        guard let deviceId = ensureDeviceId(), ensureSealingKey() != nil else {
+            setupError = "The keychain would not save this phone's identity, so nothing was set up. Restart the phone and try again."
+            return
+        }
         var next = settings
         next.ntfyURL = ntfyOrigin
         next.relayURL = relayOrigin
@@ -129,7 +133,10 @@ final class AppModel {
         do {
             let client = GatewayClient(origin: relayOrigin, deviceId: deviceId, token: nil)
             let reply = try await client.pair(code: code, deviceName: next.deviceName)
-            Secrets.store.set(reply.token, for: Secrets.relayToken)
+            guard Secrets.store.set(reply.token, for: Secrets.relayToken) else {
+                setupError = "The relay accepted the code, but the keychain would not save the access it gave. Make a new pairing code and try again."
+                return
+            }
         } catch GatewayClient.Failure.unreachable {
             setupError = "The relay cannot be reached. Join the home Wi-Fi or turn Tailscale on, then try again."
             return
@@ -142,7 +149,11 @@ final class AppModel {
             setupError = "The relay gave an answer this app does not understand."
             return
         }
-        if !ntfyToken.isEmpty { Secrets.store.set(ntfyToken, for: Secrets.ntfyToken) }
+        if !ntfyToken.isEmpty, !Secrets.store.set(ntfyToken, for: Secrets.ntfyToken) {
+            Secrets.store.remove(Secrets.relayToken)
+            setupError = "The keychain would not save the ntfy token. Make a new pairing code and try again."
+            return
+        }
         next.paired = true
         settings = next
         SettingsStore.save(settings)
@@ -179,29 +190,52 @@ final class AppModel {
     }
 
     /// Sends the registration when something changed or 12 hours passed; queued (and shown as waiting) while away.
+    /// One send at a time: a call that arrives while one is running asks for another pass afterwards, which builds its body
+    /// again from the state at that moment, so an older body can never be sent after a newer one.
     func registerIfNeeded(force: Bool = false) async {
-        guard settings.paired, let client = makeClient(), let ntfyOrigin = settings.ntfyOrigin,
-              let keyId = Secrets.store.get(Secrets.currentKeyId), let key = Secrets.store.get(Secrets.sealKey(keyId))
-        else { return }
-        var registration = DeviceRegistration(
-            revision: 0, appVersion: AppEnvironment.appVersion, bundleId: Bundle.main.bundleIdentifier ?? "",
-            name: settings.deviceName.isEmpty ? nil : settings.deviceName,
-            apple: appleToken.isEmpty ? nil : AppleRegistration(token: appleToken, environment: Self.apsEnvironment()),
-            permissions: await currentPermissions(), sealing: SealingRegistration(key: key, keyId: keyId),
-            ntfyOrigin: ntfyOrigin, topics: settings.topics, rules: settings.rules)
-        let fingerprint = Self.fingerprint(registration)
-        let now = Int(Date().timeIntervalSince1970)
-        let changed = fingerprint != settings.registeredFingerprint
-        guard changed || force || now - (settings.registeredAt ?? 0) > 12 * 3600 else {
-            registrationPending = false
+        if isRegistering {
+            registrationRerun = true
             return
         }
-        registrationPending = changed
-        guard reach == .home else {
-            registrationNote = "Waiting for home: the registration is sent when the relay can be reached."
-            return
-        }
-        for _ in 0..<2 {
+        isRegistering = true
+        defer { isRegistering = false }
+        var force = force
+        repeat {
+            registrationRerun = false
+            await registerOnce(force: force)
+            force = false
+        } while registrationRerun
+    }
+
+    private func registerOnce(force: Bool) async {
+        guard settings.paired, let client = makeClient(), let ntfyOrigin = settings.ntfyOrigin else { return }
+        for attempt in 0..<2 {
+            // Rebuilt from the current state before every send, the retry included.
+            guard let keyId = Secrets.store.get(Secrets.currentKeyId), let key = Secrets.store.get(Secrets.sealKey(keyId)) else {
+                registrationNote = "The sealing key is missing from the keychain."
+                return
+            }
+            let permissions = await currentPermissions()
+            var registration = DeviceRegistration(
+                revision: 0, appVersion: AppEnvironment.appVersion, bundleId: Bundle.main.bundleIdentifier ?? "",
+                name: settings.deviceName.isEmpty ? nil : settings.deviceName,
+                apple: appleToken.isEmpty ? nil : AppleRegistration(token: appleToken, environment: Self.apsEnvironment()),
+                permissions: permissions, sealing: SealingRegistration(key: key, keyId: keyId),
+                ntfyOrigin: ntfyOrigin, topics: settings.topics, rules: settings.rules)
+            let fingerprint = Self.fingerprint(registration)
+            let now = Int(Date().timeIntervalSince1970)
+            let changed = fingerprint != settings.registeredFingerprint
+            if attempt == 0 {
+                guard changed || force || now - (settings.registeredAt ?? 0) > 12 * 3600 else {
+                    registrationPending = false
+                    return
+                }
+                registrationPending = changed
+                guard reach == .home else {
+                    registrationNote = "Waiting for home: the registration is sent when the relay can be reached."
+                    return
+                }
+            }
             settings.revision += 1
             SettingsStore.save(settings)
             registration.revision = settings.revision
@@ -259,14 +293,17 @@ final class AppModel {
         isSendingTest = true
         defer { isSendingTest = false }
         testNote = "Sending…"
-        let known = Set(items.map(\.eventId))
         do {
             let reply = try await client.test(TestRequest(level: "active", title: "Test", message: "Test from the app"))
-            testNote = "Queued as number \(reply.seq ?? 0). Waiting for it to arrive…"
+            guard let seq = reply.seq else {
+                testNote = "The relay did not say which message it sent."
+                return
+            }
+            testNote = "Queued as number \(seq). Waiting for it to arrive…"
             for attempt in 0..<10 {
                 if attempt > 0 { try? await Task.sleep(for: .seconds(1)) }
                 await importEvents()
-                if items.contains(where: { !known.contains($0.eventId) }) {
+                if items.contains(where: { $0.seq == seq && $0.topic.hasSuffix("-test") }) {
                     testNote = "It arrived."
                     return
                 }
@@ -363,14 +400,19 @@ final class AppModel {
         await importEvents()
         guard let eventId, let item = items.first(where: { $0.eventId == eventId }) else { return }
         markRead(item)
-        let buttons = item.actions.filter(\.isSupported).prefix(ActionCategory.maxButtons)
+        let buttons = item.actions.enumerated().filter { $0.element.isSupported }.prefix(ActionCategory.maxButtons)
         guard let last = action.split(separator: ".").last, let index = Int(last), index < buttons.count else { return }
-        let button = Array(buttons)[index]
+        let picked = Array(buttons)[index]
+        let button = picked.element
+        // Headers and bodies were kept out of the shared files; they are in the keychain.
+        let secrets = Secrets.store.get(ActionSecret.account(eventId: eventId))
+            .flatMap { $0.data(using: .utf8) }.flatMap { try? JSONDecoder().decode([ActionSecret].self, from: $0) }
+        let secret = secrets.flatMap { picked.offset < $0.count ? $0[picked.offset] : nil }
         switch button.action {
         case "view":
             if let text = button.url, let url = URL(string: text) { _ = await UIApplication.shared.open(url) }
         case "copy":
-            UIPasteboard.general.string = button.body ?? button.url ?? button.label
+            UIPasteboard.general.string = secret?.body ?? button.url ?? button.label
         default:
             break  // `http` buttons open the app on the list; running them is a later work package.
         }
@@ -385,20 +427,20 @@ final class AppModel {
         return GatewayClient(origin: origin, deviceId: device, token: token)
     }
 
-    private func ensureDeviceId() -> String {
+    private func ensureDeviceId() -> String? {
         if let existing = Secrets.store.get(Secrets.deviceId) { return existing }
         let id = UUID().uuidString
-        Secrets.store.set(id, for: Secrets.deviceId)
-        return id
+        return Secrets.store.set(id, for: Secrets.deviceId) ? id : nil
     }
 
     /// 32 random bytes made on the phone; the key never leaves except to the relay at registration.
-    private func ensureSealingKey() -> String {
+    private func ensureSealingKey() -> String? {
         if let keyId = Secrets.store.get(Secrets.currentKeyId), Secrets.store.get(Secrets.sealKey(keyId)) != nil { return keyId }
         let keyId = "k1"
         let key = Data((0..<32).map { _ in UInt8.random(in: .min ... .max) })
-        Secrets.store.set(Base64URL.encode(key), for: Secrets.sealKey(keyId))
-        Secrets.store.set(keyId, for: Secrets.currentKeyId)
+        guard Secrets.store.set(Base64URL.encode(key), for: Secrets.sealKey(keyId)),
+              Secrets.store.set(keyId, for: Secrets.currentKeyId)
+        else { return nil }
         return keyId
     }
 
