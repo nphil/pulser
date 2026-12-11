@@ -115,7 +115,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.6
+    "strength": 0.35
    }
   },
   {
@@ -209,7 +209,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.325
+    "strength": 0.175
    }
   },
   {
@@ -303,7 +303,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.65
+    "strength": 0.4
    }
   },
   {
@@ -397,7 +397,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.5
+    "strength": 0.325
    }
   },
   {
@@ -491,7 +491,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.525
+    "strength": 0.3
    }
   },
   {
@@ -585,7 +585,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.675
+    "strength": 0.35
    }
   },
   {
@@ -679,7 +679,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.55
+    "strength": 0.3
    }
   },
   {
@@ -773,7 +773,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.8
+    "strength": 0.35
    }
   },
   {
@@ -867,7 +867,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.575
+    "strength": 0.3
    }
   },
   {
@@ -961,7 +961,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.75
+    "strength": 0.375
    }
   },
   {
@@ -1055,7 +1055,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.45
+    "strength": 0.275
    }
   },
   {
@@ -1149,7 +1149,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.675
+    "strength": 0.375
    }
   },
   {
@@ -1243,7 +1243,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.475
+    "strength": 0.225
    }
   },
   {
@@ -1337,7 +1337,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.4
+    "strength": 0.25
    }
   },
   {
@@ -1431,7 +1431,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.825
+    "strength": 0.4
    }
   },
   {
@@ -1525,7 +1525,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.675
+    "strength": 0.325
    }
   },
   {
@@ -1619,7 +1619,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.5
+    "strength": 0.325
    }
   },
   {
@@ -1713,7 +1713,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.625
+    "strength": 0.3
    }
   },
   {
@@ -1807,7 +1807,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.6
+    "strength": 0.35
    }
   },
   {
@@ -1901,7 +1901,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.625
+    "strength": 0.35
    }
   },
   {
@@ -1993,7 +1993,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.825
+    "strength": 0.8
    }
   },
   {
@@ -2280,7 +2280,7 @@
    "licence": "MIT",
    "colors": {
     "canvas": "#FDF6E3",
-    "sheet": "#F4F0D9EB",
+    "sheet": "#F6F2DCEB",
     "scrim": "#FDF6E34D",
     "glass": "#FFFFFF85",
     "glassRaised": "#FFFFFFB8",
@@ -2361,7 +2361,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.85
+    "strength": 0.825
    }
   },
   {
@@ -2545,7 +2545,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.775
+    "strength": 0.75
    }
   },
   {
@@ -2821,7 +2821,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.725
+    "strength": 0.7
    }
   },
   {
@@ -3005,7 +3005,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.65
+    "strength": 0.625
    }
   },
   {
@@ -3097,7 +3097,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.625
+    "strength": 0.55
    }
   },
   {
@@ -3281,7 +3281,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.55
+    "strength": 0.5
    }
   },
   {
@@ -3649,7 +3649,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.6
+    "strength": 0.525
    }
   },
   {
@@ -3672,7 +3672,7 @@
     "focus": "#1B1B19F2",
     "focusInk": "#FEFEFC",
     "trackOff": "#1B1B191F",
-    "accent": "#2B50C7",
+    "accent": "#2342B0",
     "accentInk": "#FFFFFF",
     "positive": "#0E7744",
     "warning": "#9D6301",
@@ -3741,7 +3741,7 @@
      "driftSeconds": 40,
      "fps": 10
     },
-    "strength": 0.45
+    "strength": 0.4
    }
   }
  ]

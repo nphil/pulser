@@ -61,6 +61,13 @@ extension InboxStore {
         }
     }
 
+    static func attentionCount(_ db: Database) throws -> Int {
+        try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM message WHERE deleted = 0 AND readAt IS NULL AND priority >= ?", arguments: [InboxFilter.importantFrom]) ?? 0
+    }
+
+    /// Unread messages of priority 4 and 5: what "need attention" counts.
+    public func attentionCount() throws -> Int { try writer.read { try Self.attentionCount($0) } }
+
     public func unreadCount() throws -> Int { try writer.read { try Self.unreadCount($0) } }
 
     /// Notification ids of unread messages, for the extension's snapshot (it clears these when the app opens).
@@ -172,6 +179,10 @@ extension InboxStore {
 
     public func observeUnreadCount() -> AsyncValueObservation<Int> {
         ValueObservation.tracking { db in try Self.unreadCount(db) }.values(in: writer)
+    }
+
+    public func observeAttentionCount() -> AsyncValueObservation<Int> {
+        ValueObservation.tracking { db in try Self.attentionCount(db) }.values(in: writer)
     }
 
     public func observeMessage(id: Int64) -> AsyncValueObservation<MessageDetail?> {

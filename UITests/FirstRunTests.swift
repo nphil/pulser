@@ -24,18 +24,24 @@ final class FirstRunTests: XCTestCase {
         XCTAssertTrue(connect.waitForExistence(timeout: 5))
         connect.tap()
 
-        let sendTest = app.buttons["inbox.sendTest"]
-        XCTAssertTrue(sendTest.waitForExistence(timeout: 20), "The list did not appear after pairing")
-        XCTAssertTrue(app.staticTexts["inbox.empty"].exists)
-        XCTAssertTrue(app.staticTexts["status.line"].waitForExistence(timeout: 10))
+        let empty = app.descendants(matching: .any)["inbox.empty"]
+        XCTAssertTrue(empty.waitForExistence(timeout: 20), "The inbox did not appear after pairing")
         try snap("03-list-empty")
 
+        // "Send a test" lives in Settings > Delivery.
+        app.tabBars.buttons["Settings"].tap()
+        let delivery = app.descendants(matching: .any)["settings.delivery"]
+        XCTAssertTrue(delivery.waitForExistence(timeout: 10))
+        delivery.tap()
+        let sendTest = app.buttons["inbox.sendTest"]
+        XCTAssertTrue(sendTest.waitForExistence(timeout: 10), "Delivery has no Send a test button")
         sendTest.tap()
+        XCTAssertEqual(app.staticTexts["inbox.testNote"].waitForExistence(timeout: 20) ? app.staticTexts["inbox.testNote"].label : "", "It arrived.")
+        app.tabBars.buttons["Inbox"].tap()
         let row = app.descendants(matching: .any).matching(identifier: "inbox.row").firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 20), "The test message did not arrive in the list")
         XCTAssertTrue(row.label.contains("Test from the app"), "Unexpected row: \(row.label)")
-        XCTAssertFalse(app.staticTexts["inbox.empty"].exists)
-        XCTAssertEqual(app.staticTexts["inbox.testNote"].label, "It arrived.")
+        XCTAssertFalse(app.descendants(matching: .any)["inbox.empty"].exists)
         try snap("04-list-with-test-message")
     }
 

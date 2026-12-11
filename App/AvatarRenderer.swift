@@ -33,6 +33,25 @@ enum AvatarRenderer {
         }
         return image.pngData()
     }
+
+    /// Draws the alert picture again after the symbol or colour changed. A chosen picture is left alone.
+    static func refresh(topic: String, icon: String, hue: Int) {
+        guard !icon.hasPrefix("image:"), let data = png(icon: icon, hue: hue) else { return }
+        try? SharedFiles.replace(data, name: "\(topic).png", in: "Avatars")
+    }
+
+    /// A chosen picture scaled to fill 256 px, opaque, centred.
+    static func pictureData(_ image: UIImage) -> Data? {
+        let size = CGSize(width: 256, height: 256)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let fill = max(size.width / image.size.width, size.height / image.size.height)
+        let w = image.size.width * fill, h = image.size.height * fill
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(x: (size.width - w) / 2, y: (size.height - h) / 2, width: w, height: h))
+        }.pngData()
+    }
 }
 
 /// Writes what the extension reads: `Snapshot/channels.json`, `Snapshot/state.json` and `Avatars/`.

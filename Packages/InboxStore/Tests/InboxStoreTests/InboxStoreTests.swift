@@ -42,6 +42,15 @@ func ev(
         #expect(try s.inboxPage().rows.count == 1)
     }
 
+    @Test func attentionCountsUnreadHighAndUrgentOnly() throws {
+        let s = try InboxStore.inMemory()
+        _ = try s.apply([ev("a", time: 1, priority: 5), ev("b", time: 2, priority: 4), ev("c", time: 3, priority: 3), ev("d", time: 4, priority: 1)], origin: origin)
+        #expect(try s.attentionCount() == 2 && s.unreadCount() == 4)
+        let id = try #require(try s.inboxPage().rows.first { $0.priority == 5 }?.id)
+        try s.markRead(id: id)
+        #expect(try s.attentionCount() == 1)
+    }
+
     @Test func topicsKeepTheirOwnLogicalIds() throws {
         let s = try InboxStore.inMemory()
         _ = try s.apply([ev("a", topic: "backup", logical: "j", time: 1), ev("b", topic: "media", logical: "j", time: 2)], origin: origin)
