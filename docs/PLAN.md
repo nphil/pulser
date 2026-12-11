@@ -612,7 +612,8 @@ phone when home is down; the home Kuma watches the VPS one. ·
 6.6 Indigo's iPhone as a real user (her own pairing and channels; her install comes free with TestFlight in WP0.3). ·
 6.7 Removed: rule changes cannot travel over ntfy now that it is internal-only. Tailscale on the phone is the way to reach home. ·
 6.8 Plain-text push mode. · 6.9 Slow backdrop drift (10 fps, off by default). ·
-6.10 A built-in library of service logos to pick a channel picture from (check each logo's licence first).
+6.10 A built-in library of service logos to pick a channel picture from (check each logo's licence first). ·
+6.11 **Public release (idea, not planned work).** Only the app's publisher can push to an App Store app, so self-hosters cannot run this relay with their own Apple key. The route is ntfy's own design: nphil runs one public relay; a user's ntfy server adds one line, `upstream-base-url: https://<public relay>`; the server then sends only a "new message on topic hash X" signal, the relay wakes the phone, and the phone fetches the text from the user's own server (no sealed content, no HomeLabber). Users set up: install, enter server and login (or scan a QR code), add that line. HomeLabber's relay stays nphil's private, richer path.
 
 ## 10. Testing summary
 
