@@ -26,7 +26,7 @@ Best-in-class look and feel, smooth at 120 Hz, important alerts break through Fo
 40 themes (20 dark, 20 light), channel names/icons/colours, action buttons that work, an app icon.
 
 **Not in scope:** forking the ntfy server; an Android app (the official one already connects straight to his server);
-App Store release; iPad-specific layout (the phone layout must not break on iPad, nothing more).
+App Store release (TestFlight is the delivery route and keeps that door open); iPad-specific layout (the phone layout must not break on iPad, nothing more).
 
 **First usable version** = phases 0 to 3 plus WP4.1 (buttons), WP4.2 (files on alerts) and WP5.1 (relay health). It includes
 each channel's own icon on its alerts (5.7) and file attachments of every type (5.8). Everything else follows it.
@@ -65,7 +65,7 @@ go unnoticed.* The **recovery window** is 7 days
 | D9 | Helmarr's two best ideas, in a provable form: (a) a deep single-hue backdrop with soft colour pools at the edges; (b) **unread cards are lit from within by their channel's colour, read cards go quiet.** | What Nitin liked in Helmarr (`research/themes.md` A2, `docs/design/helmarr-reference/`). |
 | D10 | Themes: `Resources/themes.json`, 20 Lucent colour roles per theme plus a `backdrop` block; two slots (one dark, one light) with "match system". Contrast proven by `tools/check_themes.py` in CI. | Same colour contract as Marquee Mobile and Stashify. Their themes lack the `backdrop` block: `tools/build_themes.py` derives it. |
 | D11 | Code lives on NateForge (`nphilip89/pulser`, private). A private GitHub copy exists only to build, because only GitHub has Mac build machines (`runs-on: xcode-27`, as Marquee Mobile uses). **Needs Nitin's OK.** | The forge has no Mac (`forge-migrate-repo` skill). |
-| D12 | Device builds are signed in CI with Nitin's own certificate and two profiles, and installed over the air. Every signed build needs his go-ahead at the time. | Feather signs with one profile and cannot carry an extension with its own App ID and App Group `[VERIFY]`. Marquee signs nothing, so this path is new and is proven first (WP0.3). |
+| D12 | **TestFlight (Nitin, 2026-12-11).** CI signs with Nitin's Apple Distribution certificate and an App Store Connect API key, uploads to TestFlight, and Nitin's and Isabel's iPhones install and auto-update through the TestFlight app. Every upload needs his go-ahead at the time. | No device IDs, no yearly profile chores, automatic updates, Apple's own install route, and the same upload later becomes an App Store release. It is also the route his other apps can move to, one at a time, once this one proves it. |
 | D13 | ntfy.sh stays configured on the server until the soak passes; then Nitin decides whether to remove it. | The official app remains the fallback while this proves itself. |
 | D14 | Credentials go only to the exact origin they belong to (scheme + host + port), never across a redirect. Anything else is fetched without credentials, with size and time limits. | A message's attachment or action URL is chosen by whoever published it. |
 
@@ -514,25 +514,26 @@ Reliability:
   `core` (gates + `swift test` for both packages) → `app` (unsigned Release build as the compile check; the IPA must contain
   `PlugIns/NotificationService.appex`) → `ui` (XCUITest against the fake server; every screen in Rosé Pine and Dawn, a 40-theme
   gallery, then an accessibility pass with Increase Contrast and large text).
-- **Signed build (`signed.yml`, manual, one named commit):** a temporary keychain; the certificate; the app's profile mapped to
-  the app's bundle id and the extension's profile to the extension's; archive; export for ad hoc (`release-testing`, falling back
-  to `ad-hoc`). Then verify the **exported** IPA and fail otherwise: both signatures valid; each embedded profile is the expected
-  one, lists Nitin's device and has more than 30 days left; entitlements on the app (push environment, time-sensitive, App Group,
-  keychain group) and on the extension (App Group, keychain group).
+- **TestFlight build (`testflight.yml`, manual, one named commit):** a temporary keychain with the certificate (`.p12`); an App
+  Store Connect API key (`.p8`, key id, issuer id) so `xcodebuild -allowProvisioningUpdates` creates and renews the App Store
+  profiles itself; build number = run number (must rise on every upload); archive; export with method `app-store-connect` and
+  upload. Verify the exported IPA first and fail otherwise: both signatures valid; entitlements on the app (`aps-environment`
+  production, time-sensitive, communication notifications, App Group, keychain group) and on the extension (App Group, keychain
+  group). `ITSAppUsesNonExemptEncryption` is answered in Info.plist so uploads are not held for the export question
+  `[VERIFY]` which answer applies to sealed pushes that use AES-GCM for the app's own data.
 - **His go-ahead (settled 2026-12-11).** GitHub refused a required reviewer on `nphil/pulser` ("the billing plan does not
-  support" it), so the rule is procedural: the agent asks, Nitin says go, then the agent starts `signed.yml` by hand. The signing
-  secrets are repository secrets. The private signing key was made on the server (`~/.local/share/pulser-signing/`, mode 0700,
-  never printed or committed) together with its certificate request; it is deleted there once Nitin's Vaultwarden backup is confirmed.
+  support" it), so the rule is procedural: the agent asks, Nitin says go, then the agent starts `testflight.yml` by hand. The
+  signing secrets are repository secrets. The private signing key was made on the server (`~/.local/share/pulser-signing/`,
+  mode 0700, never printed or committed) with its request; Apple's certificate matches it and is valid until 2027-12-11. The
+  server copy is deleted once Nitin's Vaultwarden backup is confirmed.
 - **Local loop for agents:** a Swift 6.2+ toolchain under `~/toolchains/swift`; run `swift test --package-path Packages/InboxCore`
   before every push that touches it (about 30 s on Marquee).
-- **Install on the phone:** over the air: an HTTPS page with a trusted certificate, an `itms-services` link to a manifest, and a
-  versioned IPA, all fetchable **without cookies or a login** (the iOS installer cannot sign in). Apple documents this flow only for
-  in-house apps `[VERIFY]` it for ad hoc in WP0.3, including installing a newer build over an older one without losing data.
-  Use unguessable, time-limited links. The durable home is a small "direct install" addition to HomeLabber's sideload server.
-  Fallback if over-the-air fails: install the signed IPA by cable from the Windows PC.
-- **Yearly renewal.** The two profiles and the certificate each last about a year, and an expired profile stops the app opening.
-  A CI run cannot renew them: Nitin makes new ones on Apple's site, then one signed build. Reminder set 3 weeks before the
-  earliest expiry (WP5.6); the app's About page shows the date.
+- **Install and update:** the TestFlight app. Nitin and Isabel are **internal testers** (users of his App Store Connect team,
+  so no beta review) `[VERIFY]` that an Individual account can add Isabel as a user with a limited role; if not, she is an
+  external tester and the first build of each version waits for Apple's beta review. TestFlight's "Automatic Updates" is turned
+  on for the app on both phones.
+- **Renewal.** Each TestFlight build expires after 90 days: upload at least every 60 days (a reminder, WP5.6). The certificate
+  expires 2027-12-11: Nitin makes a new one about 3 weeks before; profiles renew themselves through the API key.
 
 ## 9. Work packages
 
@@ -596,7 +597,7 @@ Each package lists Acceptance. "CI green" means the forge checks and the GitHub 
 | 5.3 | Gap fill in the extension. **Anywhere:** the relay starts sending the tail (4.4); when a push's sequence number is beyond the last contiguous one, the extension posts the tail's alerts that the phone does not already hold as local notifications (late ones silent). **At home:** it also fetches from ntfy since the last cursor and runs the planner. Best effort: a lost *newest* push is only recovered by the next push or by opening the app at home | Device check on mobile data with Tailscale off: airplane mode, publish 5, back online: all 5 appear without opening the app. Repeated on home Wi-Fi |
 | 5.4 | Performance pass on the phone against section 1; fix what misses | ScrollMonitor numbers recorded in `DEVICE-TEST.md` |
 | 5.5 | 7-day soak beside the official app. A publisher script writes a ledger (id, millisecond time) and includes bursts of 50, updates, deletes, a relay restart, an hour offline | Soak report against section 1 |
-| 5.6 | Cut-over decision with Nitin (remove `NTFY_UPSTREAM_BASE_URL` or keep it; ask who else uses the official app); renewal reminder | His choice recorded |
+| 5.6 | Cut-over decision with Nitin (remove `NTFY_UPSTREAM_BASE_URL` or keep it; ask who else uses the official app); reminders for the 60-day upload and the certificate's expiry | His choice recorded |
 
 ### Phase 6: extras (each optional, in this order)
 
@@ -606,7 +607,7 @@ phone when home is down; the home Kuma watches the VPS one. ·
 6.3 Compose and publish from the app, with a photo or file attached (replaces the retired PushNote). ·
 6.4 Pairing by QR code. ·
 6.5 Widgets, a Control Center "mute for an hour", Shortcuts, and a Focus filter that tells the relay which channels to hold. ·
-6.6 A second phone. ·
+6.6 Isabel's iPhone as a real user (her own pairing and channels; her install comes free with TestFlight in WP0.3). ·
 6.7 Removed: rule changes cannot travel over ntfy now that it is internal-only. Tailscale on the phone is the way to reach home. ·
 6.8 Plain-text push mode. · 6.9 Slow backdrop drift (10 fps, off by default). ·
 6.10 A built-in library of service logos to pick a channel picture from (check each logo's licence first).
@@ -626,8 +627,8 @@ phone when home is down; the home Kuma watches the VPS one. ·
 | Risk or question | Handling |
 |---|---|
 | Registering button categories from the extension may be unreliable | Checked in the first real device build (WP1.4); `actions.open` fallback always present |
-| Ad hoc builds may use Apple's production host, development builds the sandbox | The phone reports its environment; the relay retries the other host once and remembers which worked |
-| Signing and over-the-air install have no house precedent | Proven first (WP0.3) with a probe build before anything else is built on it |
+| TestFlight builds use Apple's production push host | The phone reports its environment; the relay uses production and retries sandbox once only if Apple says the token is for the other host |
+| TestFlight signing and upload from CI have no house precedent | Proven first (WP0.3) with a probe build before anything else is built on it |
 | Communication-style alerts (channel icons) may change stacking, Focus lists or text layout, and are unproven on a sideloaded build | Checked in the probe build (WP0.3) and again in WP1.4; a global and a per-channel switch fall back to the plain style |
 | Time Sensitive is user-controlled per app and per Focus; the mute switch still silences it | First run explains both switches; Critical Alerts only if Apple grants it |
 | GRDB on Linux is not officially supported | `InboxStore` tests run on the Mac runner; only `InboxCore` must build on Linux |
