@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""python3 check_themes.py pulser-themes.json  -> exit 1 if any required composited-contrast rule fails (Lucent s3)."""
+"""python3 check_themes.py themes.json  -> exit 1 if any required composited-contrast rule fails (Lucent s3)."""
 import json, re, sys, math
 BODY, CTRL = 4.5, 3.0
 def P(s):
@@ -54,4 +54,4 @@ def main(path):
         f, w, wr = check(t); bad += bool(f)
         print(f"{'FAIL' if f else 'ok  '} {t['id']:<22} {t['mode']:<5} ink {w['ink/ground']:.1f} ink2 {w['ink2/sheet']:.1f} acc {w['accent/sheet']:.1f}" + (f"  !! {'; '.join(f[:4])}" if f else "") + (f"  [advisory {len(wr)}]" if wr else "") + f"  k={t['backdrop'].get('strength',1):.2f}")
     print(f"RESULT: {'PASS' if not bad else 'FAIL'} ({len(th)} themes, {bad} failing)"); return 1 if bad else 0
-if __name__ == "__main__": sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "pulser-themes.json"))
+if __name__ == "__main__": sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "themes.json"))

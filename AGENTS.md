@@ -3,8 +3,8 @@
 An iPhone notification app for nphil's self-hosted ntfy server, with a relay inside HomeLabber that sends to Apple directly
 (no ntfy.sh, no Google). "Pulser" is a working name: it lives in one file and must stay easy to change.
 
-**Status (2026-12-10): planning is done, nothing is built.** This folder is not a git repository yet; creating it on the forge
-is the first work package.
+**Status (2026-12-10): WP0.1 and WP0.2 done: the skeleton builds in CI** (empty app, notification extension, two packages,
+gates, workflows). Nothing real is built yet; next is WP0.3 (signing proof, needs nphil). See `docs/HANDOFF.md`.
 
 **Reachability:** since 2026-12-10 the ntfy server (`ntfy.nateshome.net`) is internal-only, like HomeLabber: both answer only on
 the home LAN and over Tailscale. Away from home the phone gets its alerts through Apple and nothing else (`docs/PLAN.md` section 3).
@@ -22,6 +22,12 @@ Do not re-publish either address; that is nphil's decision.
 | Path | What |
 |---|---|
 | `docs/PLAN.md` | the plan |
+| `docs/ARCHITECTURE.md`, `docs/HANDOFF.md` | how the code is laid out now; what is done, in flight, untested |
+| `Config/Brand.xcconfig`, `project.yml` | display name and fixed identifiers; XcodeGen project |
+| `App/`, `NotificationService/`, `Shared/` | the app, the extension (pass-through), code compiled into both |
+| `Packages/InboxCore`, `Packages/InboxStore` | pure Swift logic (Linux-testable); GRDB database |
+| `tools/check_brand.py` | fails if the brand word appears outside the allowlist |
+| `.github/workflows/`, `.gitea/workflows/` | Mac build (GitHub) and Linux checks (forge) |
 | `docs/research/` | seven evidence files behind the plan (read-only reference) |
 | `docs/design/mocks/` | the approved look: dark and light boards, a four-theme strip, icon options |
 | `docs/design/helmarr-reference/` | two screenshots of the app whose backdrop and cards nphil likes |
@@ -29,6 +35,16 @@ Do not re-publish either address; that is nphil's decision.
 | `Resources/themes.json` | the 40 themes nphil chose (20 dark, 20 light, popular palettes); passes `tools/check_themes.py` |
 | `tools/check_themes.py`, `tools/build_themes.py` | contrast gate and the builder that produced the draft |
 | `tools/mock/` | generator for the mock boards (static HTML rendered with headless Chromium) |
+
+## Build, test, push
+
+- Swift 6.2 is at `~/toolchains/swift/usr/bin` (add to `PATH`). Before every push touching the package:
+  `swift test --package-path Packages/InboxCore --scratch-path $CODY_SCRATCH/inboxcore-build`, then delete that scratch dir.
+  `InboxStore` needs `libsqlite3-dev` to test on Linux; CI tests it on the Mac.
+- Gates: `python3 -B tools/check_themes.py Resources/themes.json` and `python3 -B tools/check_brand.py`.
+- iOS compiles happen only in GitHub Actions (`ios.yml`: `core`, then `app`, which uploads `App-ipa`). Unsigned, no entitlements.
+- **Two remotes, every push goes to both:** `git push origin main && git push github main`
+  (`origin` = NateForge `nphilip89/pulser`, `github` = private `nphil/pulser`, builds only). Never push while a `main` run on GitHub is running.
 
 ## Rules
 

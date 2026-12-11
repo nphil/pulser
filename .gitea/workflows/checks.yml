@@ -1,0 +1,27 @@
+name: checks
+
+# Runs on the forge (git.nateshome.net, Linux). The Mac build lives in the GitHub copy (.github/workflows/ios.yml).
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  gates:
+    name: Theme and brand gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Theme contrast and distinctness
+        run: python3 -B tools/check_themes.py Resources/themes.json
+      - name: Brand name only in Config/Brand.xcconfig
+        run: python3 -B tools/check_brand.py
+
+  core:
+    name: InboxCore tests (Swift 6.2, Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    # Informative until a forge run shows the runner can pull and run the image; the gates above are the required checks.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Packages/InboxCore

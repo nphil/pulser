@@ -1,0 +1,14 @@
+// The display name and the fixed identifiers. Nothing else in the repo spells them out (tools/check_brand.py).
+// BRAND_NAME is what the phone shows and may change at any time. Every other value below is the installed
+// identity: changing one makes a different app (new install, new profiles, lost data).
+
+BRAND_NAME = Pulser
+
+APP_BUNDLE_ID = net.nateshome.pulser
+EXTENSION_BUNDLE_ID = net.nateshome.pulser.NotificationService
+APP_GROUP_ID = group.net.nateshome.pulser
+KEYCHAIN_GROUP = $(AppIdentifierPrefix)net.nateshome.pulser.shared
+URL_SCHEME = pulser
+
+// A value only: signing stays off until WP0.3.
+DEVELOPMENT_TEAM_ID = 76F5N56S53

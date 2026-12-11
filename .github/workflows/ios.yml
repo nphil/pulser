@@ -1,0 +1,148 @@
+name: iOS
+
+on:
+  push:
+    paths:
+      - App/**
+      - NotificationService/**
+      - Shared/**
+      - Packages/**
+      - Resources/**
+      - Config/**
+      - project.yml
+      - tools/**
+      - .github/**
+  workflow_dispatch:
+
+# One queue per ref: a second push waits for the first run instead of racing it. `supersede.yml`
+# cancels the older run once it has finished.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Pinned: the image also carries a 27.2 release candidate, which a newest-first pick would choose.
+  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+
+jobs:
+  core:
+    name: Core
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Theme contrast and distinctness
+        run: python3 -B tools/check_themes.py Resources/themes.json
+
+      - name: Brand name only in Config/Brand.xcconfig
+        run: python3 -B tools/check_brand.py
+
+      - name: InboxCore tests
+        run: swift test --package-path Packages/InboxCore
+
+      - name: InboxStore tests
+        run: swift test --package-path Packages/InboxStore
+
+  app:
+    name: App
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Generate project
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
+          xcodegen generate
+
+      - name: Resolve Swift packages
+        run: |
+          for attempt in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies \
+                 -project App.xcodeproj \
+                 -scheme App \
+                 -clonedSourcePackagesDirPath build/SourcePackages; then
+              exit 0
+            fi
+            echo "Package resolution failed (attempt $attempt of 3)."
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      # The entitlements need a signing identity; the unsigned build leaves them out (signed builds come in WP0.3).
+      - name: Build for iPhone (unsigned)
+        run: |
+          set +e
+          xcodebuild build \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DD \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            2>&1 | tee xcodebuild.log | xcbeautify
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          # Compiler diagnostics have the exact form "<path>:<line>:<col>: error: <msg>"; each one is
+          # also annotated on its file and line.
+          if grep -qE ':[0-9]+:[0-9]+: error: ' xcodebuild.log; then
+            grep -E ':[0-9]+:[0-9]+: error: ' xcodebuild.log | sort -u
+            grep -E '\.swift:[0-9]+:[0-9]+: error: ' xcodebuild.log | sort -u \
+              | sed -E "s#^${GITHUB_WORKSPACE}/##" \
+              | sed -E 's#^(.+):([0-9]+):([0-9]+): error: (.*)$#::error file=\1,line=\2,col=\3::\4#'
+            exit 1
+          fi
+          if [ "$STATUS" -ne 0 ]; then
+            grep -E 'error:|BUILD FAILED' xcodebuild.log | sort -u | head -40
+            exit "$STATUS"
+          fi
+
+      - name: Package IPA
+        run: |
+          set -e
+          BRAND=$(sed -nE 's/^BRAND_NAME[[:space:]]*=[[:space:]]*([^[:space:]]+).*/\1/p' Config/Brand.xcconfig)
+          APPS=(build/DD/Build/Products/Release-iphoneos/*.app)
+          if [ "${#APPS[@]}" -ne 1 ] || [ ! -d "${APPS[0]}" ]; then
+            echo "::error::Expected exactly one .app in the build products, found: ${APPS[*]}"
+            exit 1
+          fi
+          APP=${APPS[0]}
+          EXE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
+          if [ ! -s "$APP/$EXE" ]; then
+            echo "::error::The app has no executable '$EXE': the build did not finish."
+            exit 1
+          fi
+          if [ ! -d "$APP/PlugIns/NotificationService.appex" ]; then
+            echo "::error::The app does not contain PlugIns/NotificationService.appex."
+            exit 1
+          fi
+          NAME=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")
+          if [ "$NAME" != "$BRAND" ]; then
+            echo "::error::CFBundleDisplayName is '$NAME', expected BRAND_NAME '$BRAND'."
+            exit 1
+          fi
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry App.ipa Payload
+          unzip -l App.ipa | grep -q 'Payload/[^/]*\.app/PlugIns/NotificationService\.appex/' \
+            || { echo "::error::The IPA has no NotificationService.appex."; exit 1; }
+          echo "Display name '$NAME'. Executable: $(wc -c < "$APP/$EXE" | tr -d ' ') bytes. IPA: $(wc -c < App.ipa | tr -d ' ') bytes."
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: App-ipa
+          path: App.ipa
+          if-no-files-found: error
