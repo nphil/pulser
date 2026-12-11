@@ -1,0 +1,235 @@
+name: TestFlight
+
+# Manual only: nphil's go-ahead comes first (docs/PLAN.md section 8). Signs with the Apple Distribution certificate
+# (secret DIST_CERT_P12) and lets xcodebuild make the App Store profiles through the App Store Connect API key.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, branch or tag to build
+        default: main
+        required: true
+      upload:
+        description: Upload to TestFlight (false = archive, export and verify only)
+        type: boolean
+        default: false
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+  BUILD_NUMBER_OFFSET: "100"
+
+jobs:
+  testflight:
+    name: Archive, verify, upload
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Version
+        id: version
+        run: |
+          LATEST=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -1)
+          if [ -z "$LATEST" ]; then
+            VERSION=0.1.0
+          else
+            IFS=. read -r MAJOR MINOR PATCH <<< "$LATEST"
+            VERSION="$MAJOR.$MINOR.$((PATCH + 1))"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$((GITHUB_RUN_NUMBER + BUILD_NUMBER_OFFSET))" >> "$GITHUB_OUTPUT"
+          echo "Version $VERSION, build $((GITHUB_RUN_NUMBER + BUILD_NUMBER_OFFSET)), commit $(git rev-parse --short HEAD)"
+
+      - name: Generate project
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
+          xcodegen generate
+
+      - name: Install the signing certificate and API key
+        env:
+          DIST_CERT_P12: ${{ secrets.DIST_CERT_P12 }}
+          DIST_CERT_PASSWORD: ${{ secrets.DIST_CERT_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -e
+          umask 077
+          KC="$RUNNER_TEMP/signing.keychain-db"
+          PW=$(openssl rand -hex 24)
+          echo "::add-mask::$PW"
+          security create-keychain -p "$PW" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$PW" "$KC"
+          printf '%s' "$DIST_CERT_P12" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -k "$KC" -P "$DIST_CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$PW" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$KC"
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+          echo "KEYCHAIN_PATH=$KC" >> "$GITHUB_ENV"
+          echo "ASC_KEY_DIR=$RUNNER_TEMP/asc" >> "$GITHUB_ENV"
+
+      - name: Resolve Swift packages
+        run: |
+          for attempt in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App \
+                 -clonedSourcePackagesDirPath build/SourcePackages; then
+              exit 0
+            fi
+            echo "Package resolution failed (attempt $attempt of 3)."
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      - name: Archive
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD: ${{ steps.version.outputs.build }}
+        run: |
+          set +e
+          xcodebuild archive \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive \
+            -derivedDataPath build/DD \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_DIR/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM=76F5N56S53 \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD" \
+            2>&1 | tee archive.log | xcbeautify
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          if grep -qE ':[0-9]+:[0-9]+: error: ' archive.log; then
+            grep -E ':[0-9]+:[0-9]+: error: ' archive.log | sort -u
+          fi
+          if [ "$STATUS" -ne 0 ]; then
+            grep -E 'error:|ARCHIVE FAILED' archive.log | sort -u | head -40
+            exit "$STATUS"
+          fi
+
+      - name: Export
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > build/ExportOptions.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>76F5N56S53</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath build/App.xcarchive \
+            -exportPath build/export \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_DIR/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee export.log | xcbeautify
+          ls -l build/export
+
+      - name: Verify the exported IPA
+        run: |
+          set -e
+          GROUP=$(sed -nE 's/^APP_GROUP_ID[[:space:]]*=[[:space:]]*([^[:space:]]+).*/\1/p' Config/Brand.xcconfig)
+          KCGROUP=$(sed -nE 's/^KEYCHAIN_GROUP[[:space:]]*=[[:space:]]*\$\(AppIdentifierPrefix\)([^[:space:]]+).*/\1/p' Config/Brand.xcconfig)
+          IPAS=(build/export/*.ipa)
+          [ "${#IPAS[@]}" -eq 1 ] || { echo "::error::Expected exactly one IPA in build/export"; exit 1; }
+          rm -rf build/verify && mkdir build/verify
+          unzip -q "${IPAS[0]}" -d build/verify
+          APP=$(echo build/verify/Payload/*.app)
+          APPEX="$APP/PlugIns/NotificationService.appex"
+          [ -d "$APPEX" ] || { echo "::error::No NotificationService.appex in the IPA"; exit 1; }
+          codesign --verify --strict --verbose=2 "$APPEX"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign -d --entitlements :- "$APP" > build/app-ent.plist 2> /dev/null
+          codesign -d --entitlements :- "$APPEX" > build/appex-ent.plist 2> /dev/null
+          python3 - "$GROUP" "$KCGROUP" <<'PY'
+          import plistlib, sys
+          group, kc = sys.argv[1], sys.argv[2]
+          bad = []
+          def load(path):
+              return plistlib.loads(open(path, "rb").read())
+          app, ext = load("build/app-ent.plist"), load("build/appex-ent.plist")
+          print("app entitlements:", {k: v for k, v in app.items()})
+          print("extension entitlements:", {k: v for k, v in ext.items()})
+          def check(cond, msg):
+              if not cond: bad.append(msg)
+          check(app.get("aps-environment") == "production", "app aps-environment is not production")
+          check(app.get("com.apple.developer.usernotifications.time-sensitive") is True, "app lacks time-sensitive")
+          check(app.get("com.apple.developer.usernotifications.communication") is True, "app lacks communication notifications")
+          check(group in app.get("com.apple.security.application-groups", []), "app lacks the App Group")
+          check(any(g.endswith("." + kc) for g in app.get("keychain-access-groups", [])), "app lacks the keychain group")
+          check(not app.get("get-task-allow"), "app is debuggable (get-task-allow)")
+          check(group in ext.get("com.apple.security.application-groups", []), "extension lacks the App Group")
+          check(any(g.endswith("." + kc) for g in ext.get("keychain-access-groups", [])), "extension lacks the keychain group")
+          check(not ext.get("get-task-allow"), "extension is debuggable (get-task-allow)")
+          for b in bad: print("::error::" + b)
+          sys.exit(1 if bad else 0)
+          PY
+          echo "Verified: signatures valid, entitlements as required."
+
+      # A dry run asks Apple to validate the IPA (this also proves the API key and the upload route work).
+      - name: Validate with App Store Connect (dry run)
+        if: ${{ !inputs.upload }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          API_PRIVATE_KEYS_DIR: ${{ runner.temp }}/asc
+        run: |
+          xcrun altool --validate-app -f build/export/*.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Upload to TestFlight
+        if: ${{ inputs.upload }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          API_PRIVATE_KEYS_DIR: ${{ runner.temp }}/asc
+        run: |
+          xcrun altool --upload-app -f build/export/*.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "Uploaded version ${{ steps.version.outputs.version }} build ${{ steps.version.outputs.build }}."
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: logs
+          path: |
+            archive.log
+            export.log
+            build/app-ent.plist
+            build/appex-ent.plist
+          if-no-files-found: ignore
+          retention-days: 3
+
+      - name: Clean up keys and keychain
+        if: always()
+        run: |
+          if [ -n "$KEYCHAIN_PATH" ]; then security delete-keychain "$KEYCHAIN_PATH" || true; fi
+          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/dist.p12" build/ExportOptions.plist

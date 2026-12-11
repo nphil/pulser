@@ -3,8 +3,8 @@
 An iPhone notification app for nphil's self-hosted ntfy server, with a relay inside HomeLabber that sends to Apple directly
 (no ntfy.sh, no Google). "Pulser" is a working name: it lives in one file and must stay easy to change.
 
-**Status (2026-12-10): WP0.1 and WP0.2 done: the skeleton builds in CI** (empty app, notification extension, two packages,
-gates, workflows). Nothing real is built yet; next is WP0.3 (signing proof, needs nphil). See `docs/HANDOFF.md`.
+**Status (2026-12-11): WP0.1 and WP0.2 done; WP0.3 build half written:** a probe app and extension, the Beacon icon and
+`testflight.yml`. Everything else is still skeleton. See `docs/HANDOFF.md`.
 
 **Reachability:** since 2026-12-10 the ntfy server (`ntfy.nateshome.net`) is internal-only, like HomeLabber: both answer only on
 the home LAN and over Tailscale. Away from home the phone gets its alerts through Apple and nothing else (`docs/PLAN.md` section 3).
@@ -41,6 +41,8 @@ Do not re-publish either address; that is nphil's decision.
 - Swift 6.2 is at `~/toolchains/swift/usr/bin` (add to `PATH`). Before every push touching the package:
   `swift test --package-path Packages/InboxCore --scratch-path $CODY_SCRATCH/inboxcore-build`, then delete that scratch dir.
   `InboxStore` needs `libsqlite3-dev` to test on Linux; CI tests it on the Mac.
+- TestFlight: `gh workflow run testflight.yml -R nphil/pulser -f ref=main -f upload=false|true` (only with nphil's go-ahead for upload; `docs/HANDOFF.md`).
+- App icon: `python3 tools/make_app_icon.py` regenerates `Resources/Assets.xcassets` from `Design/AppIcon/icon-beacon.svg` (needs Chromium + Pillow).
 - Gates: `python3 -B tools/check_themes.py Resources/themes.json` and `python3 -B tools/check_brand.py`.
 - iOS compiles happen only in GitHub Actions (`ios.yml`: `core`, then `app`, which uploads `App-ipa`). Unsigned, no entitlements.
 - **Two remotes, every push goes to both:** `git push origin main && git push github main`

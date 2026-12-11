@@ -33,6 +33,7 @@ targets:
         excludes:
           - Info.plist
       - path: Shared
+      - path: Resources/Assets.xcassets
     dependencies:
       - package: InboxCore
       - package: InboxStore
@@ -54,6 +55,9 @@ targets:
         CFBundleDisplayName: $(BRAND_NAME)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroupID: $(APP_GROUP_ID)
+        # Only HTTPS through the system and CryptoKit for the app's own data: exempt (docs/HANDOFF.md has the reasoning).
+        ITSAppUsesNonExemptEncryption: false
         LSRequiresIPhoneOS: true
         # Lifts the iPhone's 60 fps cap on Core Animation so animations reach 120 Hz.
         CADisableMinimumFrameDurationOnPhone: true
@@ -71,6 +75,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: $(BRAND_NAME)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_MODULE_NAME: App
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         GENERATE_INFOPLIST_FILE: NO
@@ -96,6 +101,7 @@ targets:
         CFBundleDisplayName: $(BRAND_NAME)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroupID: $(APP_GROUP_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.usernotifications.service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
