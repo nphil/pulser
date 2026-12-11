@@ -12,3 +12,5 @@ Results from Nitin's iPhone. Anything not listed here is untested on hardware.
 | P6 | Pushed title kept | title visible | **Fail (by design of iOS)**: the sender name replaces the title. Handled in PLAN 5.7 (title folded into the body) |
 | P7 | A second upload arrives as an automatic update with data kept | new build installs by itself, probe data still there | untested (next upload) |
 | P8 | Isabel installs from TestFlight | installs | untested (invite pending) |
+
+Signing key backup: Nitin saved the key, both App Store Connect keys and the certificate in Vaultwarden ("Apple developer keys", 2026-12-11); the server and NAS copies of the key were deleted. The only other working copy is the GitHub secret `DIST_CERT_P12`.
