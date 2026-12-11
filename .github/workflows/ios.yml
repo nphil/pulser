@@ -153,7 +153,7 @@ jobs:
     name: UI tests
     needs: [core, app]
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
 
@@ -229,17 +229,27 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl ui "$UDID" appearance light
           set +e
-          TEST_RUNNER_SCREENS_DIR="$PWD/screens" xcodebuild test-without-building \
-            -project App.xcodeproj \
-            -scheme App \
-            -destination "id=$UDID" \
-            -derivedDataPath build/DD-sim \
-            -clonedSourcePackagesDirPath build/SourcePackages \
-            -resultBundlePath build/UITests.xcresult \
-            -retry-tests-on-failure -test-iterations 2 \
-            -only-testing:UITests \
-            2>&1 | tee xcodebuild-test.log | xcbeautify
-          STATUS=${PIPESTATUS[0]}
+          run_tests() {
+            TEST_RUNNER_SCREENS_DIR="$PWD/screens" TEST_RUNNER_THEMES_FILE="$PWD/Resources/themes.json" xcodebuild test-without-building \
+              -project App.xcodeproj \
+              -scheme App \
+              -destination "id=$UDID" \
+              -derivedDataPath build/DD-sim \
+              -clonedSourcePackagesDirPath build/SourcePackages \
+              -resultBundlePath "build/$1.xcresult" \
+              -retry-tests-on-failure -test-iterations 2 \
+              "${@:2}" \
+              2>&1 | tee -a xcodebuild-test.log | xcbeautify
+            return "${PIPESTATUS[0]}"
+          }
+          # The accessibility run needs Increase Contrast on in the simulator, so it runs apart from the rest.
+          run_tests UITests -only-testing:UITests -skip-testing:UITests/AccessibilityScreenshotTests
+          STATUS=$?
+          xcrun simctl ui "$UDID" increase_contrast enabled
+          run_tests UITestsAccess -only-testing:UITests/AccessibilityScreenshotTests
+          ACCESS=$?
+          xcrun simctl ui "$UDID" increase_contrast disabled
+          if [ "$STATUS" = 0 ]; then STATUS=$ACCESS; fi
           set -e
           if grep -qE '\.swift:[0-9]+:[0-9]+: error: ' xcodebuild-test.log; then
             grep -E '\.swift:[0-9]+:[0-9]+: error: ' xcodebuild-test.log | sort -u \

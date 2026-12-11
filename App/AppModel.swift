@@ -12,7 +12,7 @@ import UIKit
 @MainActor @Observable
 final class AppModel {
     static let shared = AppModel()
-    static let pageSize = 50
+    static let pageSize = 200
 
     private(set) var settings: AppSettings
     private(set) var link: LinkState = .stopped
@@ -21,6 +21,15 @@ final class AppModel {
     private(set) var searchResults: [MessageRow]?
     private(set) var channels: [ChannelSummary] = []
     private(set) var unread = 0
+    /// Unread messages of high or urgent priority.
+    private(set) var attention = 0
+    /// The inbox as days of cards and bundles, built off the main thread. Empty until the first page has loaded.
+    private(set) var inboxDays: [InboxDay] = []
+    private(set) var inboxLoaded = false
+    /// The first message id of each bundle the user opened.
+    private(set) var expandedBundles: Set<Int64> = []
+    /// When the relay last answered; the offline banner says how old the list is.
+    private(set) var lastLiveAt: Date?
     private(set) var ntfyReachable: Bool?
     private(set) var appleToken = ""
     private(set) var registrationNote = "Not registered yet."
@@ -51,6 +60,8 @@ final class AppModel {
     @ObservationIgnored private var channelsTask: Task<Void, Never>?
     @ObservationIgnored private var unreadTask: Task<Void, Never>?
     @ObservationIgnored private var snapshotTask: Task<Void, Never>?
+    @ObservationIgnored private var attentionTask: Task<Void, Never>?
+    @ObservationIgnored private var layoutGeneration = 0
     @ObservationIgnored private var monitor: NWPathMonitor?
     @ObservationIgnored private var services: Services?
     @ObservationIgnored private var observing = false
@@ -73,6 +84,16 @@ final class AppModel {
             store = try! InboxStore.inMemory()
             storeProblem = "The message database could not be opened. Messages will not be kept after you close the app."
         }
+        #if DEBUG
+        if Fixtures.isOn { Fixtures.seed(store: store, settings: &settings) }
+        if AppEnvironment.isFake, UserDefaults.standard.bool(forKey: "fakeOffline") {
+            link = .away
+            lastLiveAt = Date().addingTimeInterval(-300)
+        }
+        if AppEnvironment.isFake, UserDefaults.standard.bool(forKey: "fakeStoreProblem") {
+            storeProblem = "The message database could not be opened. Messages will not be kept after you close the app."
+        }
+        #endif
         if let legacy = settings.legacyTopics {
             if let origin = settings.ntfyOrigin, !legacy.isEmpty { try? store.setSubscribed(origin: origin, topics: legacy) }
             settings.legacyTopics = nil
@@ -164,7 +185,15 @@ final class AppModel {
     }
 
     private func linkChanged(_ state: LinkState) {
+        #if DEBUG
+        if AppEnvironment.isFake, UserDefaults.standard.bool(forKey: "fakeOffline") {
+            link = .away
+            lastLiveAt = Date().addingTimeInterval(-300)
+            return
+        }
+        #endif
         link = state
+        if state == .live { lastLiveAt = Date() }
         if state == .away { homeSeen = false }
     }
 
@@ -203,6 +232,11 @@ final class AppModel {
                 }
             } catch { self?.storeProblem = error.localizedDescription }
         }
+        attentionTask = Task { [weak self] in
+            do {
+                for try await value in store.observeAttentionCount() { self?.attention = value }
+            } catch { self?.storeProblem = error.localizedDescription }
+        }
     }
 
     private func restartInbox() {
@@ -214,9 +248,28 @@ final class AppModel {
                 for try await page in store.observeInbox(filter: filter, limit: limit) {
                     self?.rows = page.rows
                     self?.hasMore = page.next != nil
+                    await self?.rebuildDays()
                 }
             } catch { self?.storeProblem = error.localizedDescription }
         }
+    }
+
+    /// Cards and bundles for the current rows, built on a background thread; a newer build replaces an older one.
+    private func rebuildDays() async {
+        layoutGeneration += 1
+        let mine = layoutGeneration
+        let rows = rows, store = store, open = expandedBundles, now = InboxStore.now()
+        let days = await Task.detached(priority: .userInitiated) {
+            InboxModels.days(rows: rows, store: store, open: open, bundling: true, now: now)
+        }.value
+        guard mine == layoutGeneration else { return }
+        inboxDays = days
+        inboxLoaded = true
+    }
+
+    func toggleBundle(_ anchor: Int64) {
+        if expandedBundles.contains(anchor) { expandedBundles.remove(anchor) } else { expandedBundles.insert(anchor) }
+        Task { await rebuildDays() }
     }
 
     func loadMore() {
@@ -353,7 +406,10 @@ final class AppModel {
     }
 
     nonisolated static func currentPermissions() async -> Permissions {
-        if AppEnvironment.isFake { return Permissions(alerts: true, timeSensitive: true) }
+        if AppEnvironment.isFake {
+            let denied = UserDefaults.standard.bool(forKey: "fakePermissionDenied")
+            return Permissions(alerts: !denied, timeSensitive: !denied)
+        }
         let s = await UNUserNotificationCenter.current().notificationSettings()
         let allowed = [.authorized, .provisional, .ephemeral].contains(s.authorizationStatus)
         return Permissions(alerts: allowed && s.alertSetting != .disabled, timeSensitive: s.timeSensitiveSetting == .enabled)
@@ -394,14 +450,28 @@ final class AppModel {
             storeProblem = error.localizedDescription
             return
         }
+        // The picture on alerts follows the channel's symbol and colour: draw it again (a chosen picture is kept).
+        if edit.icon != nil || edit.hue != nil, let record = try? store.channel(id: id) {
+            AvatarRenderer.refresh(topic: record.topic, icon: record.icon, hue: record.hue)
+        }
         Task { await reconcileRegistration() }
         writeSnapshot()
     }
 
-    /// Mutes for `hours`, or until turned back on (`nil`); `0` unmutes.
-    func mute(_ id: Int64, hours: Int?) {
-        let until: Int? = hours == 0 ? nil : InboxStore.now() + (hours.map { $0 * 3600 } ?? 10 * 365 * 86400)
-        updateChannel(id, ChannelEdit(muteUntil: Optional<Int?>.some(until)))
+    /// A picture chosen for a channel: scaled to fill 256 px, saved as the channel's alert picture and shown in the app.
+    func setPicture(_ id: Int64, _ image: UIImage) {
+        guard let record = try? store.channel(id: id), let data = AvatarRenderer.pictureData(image) else { return }
+        try? SharedFiles.replace(data, name: "\(record.topic).png", in: "Avatars")
+        if let url = ChannelIcon.picture(topic: record.topic, stamp: "").pictureURL { ImageCache.shared.evict(url) }
+        updateChannel(id, ChannelEdit(icon: "image:\(InboxStore.now())"))
+    }
+
+    func mute(_ id: Int64, _ choice: MuteChoice) {
+        updateChannel(id, ChannelEdit(muteUntil: Optional<Int?>.some(choice.until(now: InboxStore.now(), calendar: .current))))
+    }
+
+    func clearHistory(channel id: Int64) {
+        for path in (try? store.clearChannelHistory(channel: id)) ?? [] { AppFiles.remove(path) }
     }
 
     // MARK: settings
@@ -417,6 +487,12 @@ final class AppModel {
         settings.autoDownload = value
         SettingsStore.save(settings)
         Task { await services?.attachments.scan() }
+    }
+
+    func setChannelIconsOnAlerts(_ value: Bool) {
+        settings.channelIconsOnAlerts = value
+        SettingsStore.save(settings)
+        Task { await reconcileRegistration() }
     }
 
     func setLoadOtherSites(_ value: Bool) {

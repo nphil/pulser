@@ -25,6 +25,16 @@
   and Open/Save/Share, Settings (retention, auto-download), away line, "older messages missing" notes. Device rows P-D13 to D24 in `docs/DEVICE-TEST.md` are untested.
   Not yet: `http` buttons, background delete/clear from the extension, themes and the real design (phase 3).
 
+- Phase 3 design (WP3.1 to 3.6; compiles and is screenshotted only in CI; nothing has run on a phone): the theme runtime (`App/Theme`, 40 themes from
+  `Resources/themes.json`, two slots plus match-system, Increase Contrast and Reduce Transparency through `Theme.adjusted`), the design system
+  (`App/DesignSystem`: tokens, Manrope titles, cached backdrop, cards with a lit rim, icon tiles, pills, chips, states, toasts, scroll telemetry) and every
+  main screen (`App/Screens`: Inbox, Channels, one channel, Customise, Alert rules, message sheet with files, Search, Settings hub with seven pages).
+  Pure decisions are in `InboxCore` (`ChannelColour`, `InboxLayout`, `Display`, `AlertRules`, `MarkdownBlocks`) with Linux tests. Channel pictures are
+  re-rendered into `Avatars/<topic>.png` at 256 px by `AvatarRenderer.refresh`. `docs/design/mock-check.md` compares each screen with the mocks, row by row.
+  Not yet: first-run QR setup (WP3.7), `http` buttons (WP4.1), PDF first-page thumbnails, the inbox filter icon of the mock.
+  Device checks: custom picture on the next alert, Quick Look/Save/Share of a PDF, log, zip and big video, glass look under Increase Contrast and
+  Reduce Transparency, scroll frame stats (Settings > Diagnostics > Measure scrolling), and the lock-screen communication-style alert.
+
 ## In flight
 - Build 104 (0.1.0) is uploaded and processed (VALID) in App Store Connect, uploaded 2026-12-11 with nphil's go-ahead. Next: install it from TestFlight on his phone and run the push test.
 

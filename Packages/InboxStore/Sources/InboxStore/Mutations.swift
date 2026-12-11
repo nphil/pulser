@@ -179,3 +179,21 @@ extension InboxStore {
         }
     }
 }
+
+extension InboxStore {
+    /// Deletes every message of a channel on this phone only (same markers as `deleteMessage`). Returns the attachment files to delete.
+    public func clearChannelHistory(channel: Int64, now: Int = InboxStore.now()) throws -> [String] {
+        try writer.write { db in
+            let paths = try String.fetchAll(db, sql: "SELECT attPath FROM message WHERE channelId = ? AND deleted = 0 AND attPath IS NOT NULL", arguments: [channel])
+            try db.execute(
+                sql: """
+                    UPDATE message SET deleted = 1, readAt = ?, title = NULL, body = NULL, tags = NULL, level = NULL, click = NULL,
+                        icon = NULL, contentType = NULL, actions = NULL, expires = NULL, attName = NULL, attType = NULL,
+                        attSize = NULL, attExpires = NULL, attUrl = NULL, attState = NULL, attPath = NULL, attBytes = NULL,
+                        attError = NULL
+                    WHERE channelId = ? AND deleted = 0
+                    """, arguments: [now, channel])
+            return paths
+        }
+    }
+}

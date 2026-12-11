@@ -54,3 +54,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Manrope
+
+The titles use Manrope (https://github.com/sharanda/manrope), SIL Open Font License 1.1. The font file and its licence
+are in `Resources/Fonts/` (`Manrope.ttf`, `OFL.txt`).
+
+## Marquee Mobile theme runtime
+
+The theme runtime (colour roles, the 40 bundled themes, tokens, type scale, motion, the cached backdrop) is ported from
+the owner's Marquee Mobile app. Several themes come from open palettes; each one's licence is listed in
+`Resources/themes.json` (`licence` field).

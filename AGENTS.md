@@ -3,8 +3,8 @@
 An iPhone notification app for nphil's self-hosted ntfy server, with a relay inside HomeLabber that sends to Apple directly
 (no ntfy.sh, no Google). "Pulser" is a working name: it lives in one file and must stay easy to change.
 
-**Status (2026-12-11): WP0.1 and WP0.2 done; WP0.3 build half written:** a probe app and extension, the Beacon icon and
-`testflight.yml`. Everything else is still skeleton. See `docs/HANDOFF.md`.
+**Status (2026-12-12): WP0.1 to WP3.6 written** (phase 3: theme runtime, design system, all main screens; screenshots in the CI artifact `screens`,
+`docs/design/mock-check.md`). WP3.7 (QR first run) and WP3.8 are next. Nothing has run on a phone yet. See `docs/HANDOFF.md`.
 
 **Reachability:** since 2026-12-10 the ntfy server (`ntfy.nateshome.net`) is internal-only, like HomeLabber: both answer only on
 the home LAN and over Tailscale. Away from home the phone gets its alerts through Apple and nothing else (`docs/PLAN.md` section 3).
@@ -26,6 +26,7 @@ Do not re-publish either address; that is nphil's decision.
 | `Config/Brand.xcconfig`, `project.yml` | display name and fixed identifiers; XcodeGen project |
 | `App/`, `NotificationService/`, `Shared/`, `UITests/` | the app, the extension (opens sealed pushes), code compiled into both, the first-run UI test |
 | `Packages/InboxCore`, `Packages/InboxStore` | pure Swift logic (Linux-testable); GRDB database, sync engine, registration and attachment coordinators |
+| `App/Theme`, `App/DesignSystem`, `App/Screens`, `App/Models`, `docs/DESIGN.md` | themes, design system, every screen, card models; the look and its rules |
 | `tools/check_brand.py` | fails if the brand word appears outside the allowlist |
 | `.github/workflows/`, `.gitea/workflows/` | Mac build (GitHub) and Linux checks (forge) |
 | `docs/research/` | seven evidence files behind the plan (read-only reference) |
@@ -65,3 +66,9 @@ Do not re-publish either address; that is nphil's decision.
 - **Batch everything (nphil's standing wish: efficient token use).** Read what a work package needs in one pass, make all its
   edits together, run its checks once at the end, and push once. Ask nphil grouped questions in one form, not one at a time
   (steps he must perform himself are still given one action at a time). Report once per work package, briefly.
+
+## UI tests and screenshots (phase 3)
+
+- `-fakeServer YES -fixtures YES` launches a paired phone with the mock-like messages (`App/Testing/Fixtures.swift`). Theme: `-theme.matchSystem NO -theme.fixedMode dark|light -theme.dark <id> -theme.light <id>`. States: `-fakeOffline`, `-fakeLoading`, `-fakeStoreProblem`, `-fakeIncomplete`, `-fakePermissionDenied`. Large text: `-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL`.
+- To snap a new screen: give it accessibility ids, then add steps to `tour` in `UITests/Support.swift` (`snap("\(prefix)-NN-name")`). `ScreenshotTests` runs it in the two default themes, `AccessibilityScreenshotTests` with large text and Increase Contrast (CI switches it on in the simulator).
+- `ThemeGalleryTests` launches once per theme in `Resources/themes.json` and snaps the Inbox (`gallery-<id>`). Shots are the `screens` artifact: `gh run download <id> -n screens -R nphil/pulser`.
