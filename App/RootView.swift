@@ -394,7 +394,7 @@ struct ChannelView: View {
                             .font(.footnote)
                     }
                 }
-                Section("Alerts") {
+                Section {
                     Menu(muteTitle(channel)) {
                         Button("Mute for 1 hour") { model.mute(id, hours: 1) }
                         Button("Mute for 8 hours") { model.mute(id, hours: 8) }
@@ -409,6 +409,8 @@ struct ChannelView: View {
                             Text("Normal").tag("active")
                         }
                     }
+                } header: {
+                    Text("Alerts")
                 } footer: {
                     Text("These can only make alerts quieter than the default.")
                 }
