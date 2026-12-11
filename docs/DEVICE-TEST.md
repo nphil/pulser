@@ -39,3 +39,20 @@ Signing key backup: Nitin saved the key, both App Store Connect keys and the cer
 | R6 | Per-channel picture | not yet: every channel shows the default bell until the app writes channel avatars (phase 3) |
 
 Gate G1 (urgent alerts break through Focus): **met**, with the Focus setting above.
+
+## Phase 2 (data layer; all untested on hardware)
+
+| # | Check | Pass criterion | Result |
+|---|---|---|---|
+| D13 | Open the app at home after a day of pushes | inbox holds every message once; status line says "Connected to home." | untested |
+| D14 | Turn Wi-Fi off, send 3 messages, turn it on | pushes arrive away; after home the journal adds nothing twice | untested |
+| D15 | Phone away from home (mobile data, no Tailscale) | away line shows; messages still arrive by push; no error banner | untested |
+| D16 | Delete and clear on the sender side | message disappears (delete) or becomes read (clear) after next sync | untested |
+| D17 | Add a channel that already has history | its last days appear; a very long history shows "older messages could not be loaded" | untested |
+| D18 | Send a message with a 5 MB PDF at home | file downloads by itself; Open shows it in Quick Look; Save and Share work | untested |
+| D19 | Send a 200 MB video; lock the phone | download continues in the background; finished when reopened | untested |
+| D20 | File on a different site | does not download until tapped; no token sent | untested |
+| D21 | Change a channel mute or priority rule away from home | "waiting for home" shows; after home the relay has it (status page) | untested |
+| D22 | Turn notification permission off then on | relay registration follows within one foreground | untested |
+| D23 | Delete the app and reinstall; pair with a new code | channels and recent history come back | untested |
+| D24 | Live ntfy stream stays up 30 minutes idle, then a message | arrives within seconds without reopening | untested |

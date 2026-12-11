@@ -10,6 +10,7 @@ let package = Package(
     ],
     products: [
         .library(name: "InboxStore", targets: ["InboxStore"]),
+        .library(name: "InboxSync", targets: ["InboxSync"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift.git", exact: "7.12.1"),
@@ -20,6 +21,8 @@ let package = Package(
             .product(name: "GRDB", package: "GRDB.swift"),
             "InboxCore",
         ]),
+        .target(name: "InboxSync", dependencies: ["InboxStore", "InboxCore"]),
         .testTarget(name: "InboxStoreTests", dependencies: ["InboxStore"]),
+        .testTarget(name: "InboxSyncTests", dependencies: ["InboxSync", "InboxStore", "InboxCore"]),
     ]
 )

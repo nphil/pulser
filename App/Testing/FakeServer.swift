@@ -9,7 +9,7 @@ final class FakeServer: URLProtocol {
     private final class State: @unchecked Sendable {
         let lock = NSLock()
         var revision = 0
-        var seq = 1000
+        var seq = 0
     }
 
     private static let state = State()
@@ -20,6 +20,15 @@ final class FakeServer: URLProtocol {
     override func stopLoading() {}
 
     override func startLoading() {
+        // The live ntfy stream: an `open` line, then silence until the app closes it.
+        if request.url?.host == "ntfy.fake", request.url?.path.hasSuffix("/json") == true, request.url?.query?.contains("poll=1") != true {
+            let response = HTTPURLResponse(
+                url: request.url ?? URL(fileURLWithPath: "/"), statusCode: 200, httpVersion: "HTTP/1.1",
+                headerFields: ["Content-Type": "application/x-ndjson"])!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Data("{\"id\":\"open1\",\"time\":\(Int(Date().timeIntervalSince1970)),\"event\":\"open\",\"topic\":\"fake\"}\n".utf8))
+            return
+        }
         let (status, body) = Self.respond(to: request)
         let response = HTTPURLResponse(
             url: request.url ?? URL(fileURLWithPath: "/"), statusCode: status, httpVersion: "HTTP/1.1",
@@ -56,7 +65,10 @@ final class FakeServer: URLProtocol {
         guard let url = request.url, let host = url.host else { return failure(404, "not_found") }
         let method = request.httpMethod ?? "GET"
         if host == "ntfy.fake" {
-            return url.path == "/v1/health" ? json(200, ["healthy": true]) : failure(404, "not_found")
+            if url.path == "/v1/health" { return json(200, ["healthy": true]) }
+            // A one-shot read of a topic's history: nothing there.
+            if url.path.hasSuffix("/json") { return (200, Data()) }
+            return failure(404, "not_found")
         }
         let prefix = "/api/relay/v1"
         guard host == "relay.fake", url.path.hasPrefix(prefix) else { return failure(404, "not_found") }
@@ -96,6 +108,8 @@ final class FakeServer: URLProtocol {
             state.seq += 1
             deliver(seq: state.seq, deviceId: deviceId, title: test.title ?? "Test", message: test.message ?? "Test from the relay")
             return json(200, ["queued": true, "seq": state.seq])
+        case ("GET", "journal"):
+            return json(200, ["entries": [], "highSeq": state.seq, "more": false])
         case ("POST", "receipts"):
             return json(200, ["ok": true, "acked": 0])
         default:

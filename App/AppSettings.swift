@@ -5,20 +5,39 @@ import InboxCore
 struct AppSettings: Codable, Equatable, Sendable {
     var ntfyURL = ""
     var relayURL = ""
-    var topics: [String] = []
-    var rules: RuleTable = .standard
     var deviceName = ""
     var paired = false
     var channelIconsOnAlerts = true
-    /// Rising revision of the registration sent to the relay (GATEWAY-API section 2).
-    var revision = 0
-    var registeredFingerprint: String?
-    var registeredAt: Int?
-    /// Last contiguous journal sequence held; the journal is read from WP2.3 on, so this stays 0 until then.
-    var contiguousSeq = 0
+    /// Messages older than this many days are deleted at launch; 0 keeps everything.
+    var retentionDays = 30
+    var autoDownload: AutoDownload = .under25MB
+    /// "Load files from other sites automatically" (PLAN 5.8, D14): off unless the user turns it on.
+    var loadOtherSites = false
+    /// From versions before the database: the followed topics, moved into it at the next launch and then cleared.
+    var legacyTopics: [String]?
 
     var ntfyOrigin: String? { Identifiers.origin(of: ntfyURL) }
     var relayOrigin: String? { Identifiers.origin(of: relayURL) }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        enum Keys: String, CodingKey {
+            case ntfyURL, relayURL, deviceName, paired, channelIconsOnAlerts, retentionDays, autoDownload, loadOtherSites
+            case legacyTopics, topics
+        }
+        let c = try decoder.container(keyedBy: Keys.self)
+        ntfyURL = try c.decodeIfPresent(String.self, forKey: .ntfyURL) ?? ""
+        relayURL = try c.decodeIfPresent(String.self, forKey: .relayURL) ?? ""
+        deviceName = try c.decodeIfPresent(String.self, forKey: .deviceName) ?? ""
+        paired = try c.decodeIfPresent(Bool.self, forKey: .paired) ?? false
+        channelIconsOnAlerts = try c.decodeIfPresent(Bool.self, forKey: .channelIconsOnAlerts) ?? true
+        retentionDays = try c.decodeIfPresent(Int.self, forKey: .retentionDays) ?? 30
+        autoDownload = try c.decodeIfPresent(AutoDownload.self, forKey: .autoDownload) ?? .under25MB
+        loadOtherSites = try c.decodeIfPresent(Bool.self, forKey: .loadOtherSites) ?? false
+        // The old file called them `topics`.
+        legacyTopics = try c.decodeIfPresent([String].self, forKey: .legacyTopics) ?? c.decodeIfPresent([String].self, forKey: .topics)
+    }
 }
 
 enum SettingsStore {
@@ -54,7 +73,7 @@ enum AppEnvironment {
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         SharedFiles.overrideRoot = root
         SettingsStore.clear()
-        try? FileManager.default.removeItem(at: JSONInboxStore.defaultURL)
+        try? FileManager.default.removeItem(at: AppFiles.fakeRoot)
         #endif
     }
 
