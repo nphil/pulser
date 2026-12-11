@@ -39,20 +39,6 @@ extension View {
     }
 }
 
-/// The two slivers under a bundle's first card.
-struct StackSlivers: View {
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        let shape = UnevenRoundedRectangle(bottomLeadingRadius: 22, bottomTrailingRadius: 22, style: .continuous)
-        ZStack(alignment: .bottom) {
-            shape.fill(theme.cardFill).opacity(0.55).frame(height: 30).padding(.horizontal, 22)
-            shape.fill(theme.cardFill).opacity(0.85).frame(height: 30).padding(.horizontal, 10).padding(.bottom, 7)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 /// A group card: one card holding rows that are themselves transparent.
 struct GroupCard<Content: View>: View {
     @ViewBuilder var content: Content

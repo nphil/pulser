@@ -33,6 +33,10 @@ struct InboxScreen: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
+                Text(InboxSummary.line(unread: model.unread, attention: model.attention))
+                    .font(.subheadline).foregroundStyle(theme.ink2)
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 0, leading: Space.inset, bottom: 0, trailing: Space.inset))
                 banners
                 filter
                 content
@@ -43,7 +47,6 @@ struct InboxScreen: View {
             .scrollTelemetry("Inbox")
             .environment(\.defaultMinListRowHeight, 1)
             .navigationTitle("Inbox")
-            .navigationSubtitle(InboxSummary.line(unread: model.unread, attention: model.attention))
             .navigationDestination(for: ChannelRoute.self) { ChannelScreen(model: model, id: $0.id) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -113,7 +116,7 @@ struct InboxScreen: View {
     private var filter: some View {
         SegmentedFilter(
             options: [
-                .init(value: InboxFilter.all, title: "All", count: model.channels.reduce(0) { $0 + $1.total }),
+                .init(value: InboxFilter.all, title: "All"),
                 .init(value: .unread, title: "Unread", count: model.unread),
                 .init(value: .important, title: "Important", count: model.attention),
             ],
@@ -134,7 +137,7 @@ struct InboxScreen: View {
                 .listRowInsets(rowInsets(top: Space.s4, bottom: Space.s1))
         } else {
             ForEach(model.inboxDays) { day in
-                SectionLabel(title: day.title, trailing: "\(day.count)")
+                SectionLabel(title: day.title)
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     .listRowInsets(rowInsets(top: Space.s4, bottom: Space.s2))
                 ForEach(day.items) { item in

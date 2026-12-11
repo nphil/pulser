@@ -18,13 +18,14 @@ enum Fixtures {
     }
 
     private static let channels = [
-        Channel(topic: "uptime", name: "Uptime", icon: "antenna.radiowaves.left.and.right", hue: 11, pinned: true),
+        Channel(topic: "beastnas-server", name: "Uptime", icon: "waveform.path.ecg", hue: 11, pinned: true),
         Channel(topic: "beastnas", name: "BeastNAS", icon: "server.rack", hue: 5, pinned: true),
-        Channel(topic: "media", name: "Media", icon: "play.rectangle.fill", hue: 2, pinned: true),
-        Channel(topic: "cody", name: "Cody", icon: "text.bubble.fill", hue: 9, pinned: true),
-        Channel(topic: "reprise", name: "Reprise", icon: "forward.fill", hue: 1),
+        Channel(topic: "media", name: "Media", icon: "play.rectangle.fill", hue: 2),
+        Channel(topic: "reprise", name: "Reprise", icon: "arrow.triangle.2.circlepath", hue: 1),
+        Channel(topic: "cody", name: "Cody", icon: "terminal", hue: 9, muted: true),
         Channel(topic: "home", name: "Home", icon: "house.fill", hue: 4),
-        Channel(topic: "backups", name: "Backups", icon: "externaldrive.fill", hue: 7, muted: true),
+        Channel(topic: "backups", name: "Backups", icon: "archivebox", hue: 7, muted: true),
+        Channel(topic: "printer", name: "Printer", icon: "printer.fill", hue: 3),
     ]
 
     /// Pairs the phone with the fake servers and fills the database.
@@ -55,22 +56,23 @@ enum Fixtures {
             NtfyAttachment(name: name, type: type, size: size, expires: expires, url: "https://ntfy.fake/file/\(name)")
         }
         let events = [
-            event("f-uptime-1", "uptime", 120, "Plex is down", "Health check failed 3 times. The last answer was a 502.", priority: 5,
+            event("f-uptime-1", "beastnas-server", 60, "Plex is down", "No answer from plex.nateshome.net for 2 minutes.", priority: 5, markdown: true,
                   actions: [view("Restart Plex", "https://plex.fake/restart"), view("Open status", "https://status.fake")]),
-            event("f-nas-1", "beastnas", 18 * 60, "Disk 3 is running hot", "42 °C and rising. The fan curve is on Quiet.", priority: 4),
-            event("f-media-1", "media", 41 * 60, "The Bear · S04E03 is ready", "Episode 3 finished downloading (1.4 GB)."),
-            event("f-media-2", "media", 52 * 60, "Severance · S03E05 is ready", "Episode 5 finished downloading."),
-            event("f-media-3", "media", 64 * 60, "Andor · S02E08 is ready", "Episode 8 finished downloading."),
-            event("f-media-4", "media", 75 * 60, "Slow Horses · S05E02 is ready", "Episode 2 finished downloading."),
-            event("f-media-5", "media", 88 * 60, "Shōgun · S02E01 is ready", "Episode 1 finished downloading."),
-            event("f-media-6", "media", 99 * 60, "The Pitt · S02E04 is ready", "Episode 4 finished downloading."),
-            event("f-cody-1", "cody", 3 * 3600, plan, "Drafted the phase 3 steps and the open questions.\n\n- **Done:** theme runtime\n- **Next:** screens\n\n> Plan attached.",
-                  markdown: true, attachment: attachment("plan.pdf", "application/pdf", 182_000)),
-            event("f-reprise-1", "reprise", 5 * 3600, "Skipped the intro", "Season 2 · episode 4 on the living-room TV."),
+            event("f-nas-1", "beastnas", 12 * 60, "Disk 3 is running hot", "52 °C, above your 50 °C warning level.", priority: 4),
+            event("f-media-1", "media", 25 * 60, "The Bear · S04E03 is ready", "Episode 3 finished downloading (1.4 GB).", priority: 2),
+            event("f-media-2", "media", 30 * 60, "Severance · S03E05 is ready", "Episode 5 finished downloading."),
+            event("f-media-3", "media", 35 * 60, "Andor · S02E08 is ready", "Episode 8 finished downloading."),
+            event("f-media-4", "media", 40 * 60, "Slow Horses · S05E02 is ready", "Episode 2 finished downloading."),
+            event("f-media-5", "media", 45 * 60, "Shōgun · S02E01 is ready", "Episode 1 finished downloading."),
+            event("f-media-6", "media", 50 * 60, "The Pitt · S02E04 is ready", "Episode 4 finished downloading."),
+            event("f-cody-1", "cody", 62 * 60, plan, "",
+                  attachment: attachment("plan.pdf", "application/pdf", 182_000)),
+            event("f-reprise-1", "reprise", 3 * 3600, "Elfen Lied S1: time to look at", "Season 1 · episode 4 is waiting."),
             event("f-home-1", "home", 6 * 3600, "Someone is at the door", "Front door camera.", attachment: attachment("door.png", "image/png", 40_000)),
-            event("f-uptime-0", "uptime", 26 * 3600, "Plex is back", "Up again after 4 minutes."),
-            event("f-home-0", "home", 28 * 3600, "Garage door left open", "It has been open for 20 minutes.", priority: 4),
-            event("f-backups-1", "backups", 27 * 3600, "Nightly backup finished", "412 GB in 38 minutes."),
+            event("f-uptime-0", "beastnas-server", 2 * 3600, "Scrypted is back up", "Down for 3 minutes."),
+            event("f-uptime-00", "beastnas-server", 2 * 3600 + 180, "Scrypted is down", "No answer from scrypted.nateshome.net.", priority: 5),
+            event("f-home-0", "home", 28 * 3600, "Furnace filter due in 3 days", "Order a new one."),
+            event("f-backups-1", "backups", 27 * 3600, "Backup ran: documents", "412 GB in 38 minutes."),
             event("f-backups-2", "backups", 29 * 3600, "Log from last night", "Attached.", attachment: attachment("backup.log", "text/plain", 3_200, expires: now - 3600)),
             event("f-backups-3", "backups", 30 * 3600, "Archive of the week", "Attached.", attachment: attachment("week.zip", "application/zip", 880_000_000)),
             event("f-backups-4", "backups", 31 * 3600, "Clip from the garage", "Attached.", attachment: attachment("garage.mp4", "video/mp4", 120_000_000)),
@@ -82,7 +84,7 @@ enum Fixtures {
 
         for record in (try? store.channels()) ?? [] {
             guard let spec = channels.first(where: { $0.topic == record.topic }) else { continue }
-            var edit = ChannelEdit(name: .some(spec.name), icon: spec.icon, hue: spec.hue, pinned: spec.pinned)
+            var edit = ChannelEdit(name: .some(spec.name), icon: ChannelIcon.symbol(spec.icon).raw, hue: spec.hue, pinned: spec.pinned)
             if spec.muted { edit.muteUntil = .some(now + 10 * 365 * 86400) }
             try? store.updateChannel(id: record.id, edit)
         }
@@ -90,7 +92,7 @@ enum Fixtures {
         if UserDefaults.standard.bool(forKey: "fakeIncomplete") { try? store.markIncomplete(topics: ["media"], before: now - 3 * 86400) }
 
         // Read: the mock shows Cody's reply and the older items as read.
-        for key in ["f-cody-1", "f-reprise-1", "f-home-1", "f-uptime-0", "f-home-0", "f-backups-1"] {
+        for key in ["f-cody-1", "f-media-2", "f-media-3", "f-media-4", "f-media-5", "f-media-6", "f-home-1", "f-uptime-0", "f-uptime-00", "f-home-0", "f-backups-1"] {
             if let id = ids[key] { try? store.markRead(id: id) }
         }
 

@@ -48,7 +48,7 @@ struct AlertRulesSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Done", action: save).accessibilityIdentifier("rules.done") }
+                ToolbarItem(placement: .confirmationAction) { Button("Done", action: save).buttonStyle(.glassProminent).accessibilityIdentifier("rules.done") }
             }
             .onAppear(perform: load)
             .onChange(of: rules) { custom = false }

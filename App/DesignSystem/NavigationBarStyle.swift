@@ -9,7 +9,7 @@ enum NavigationBarStyle {
         let ink = theme.roles.ink.uiColor
         let cut: Manrope = boldText ? Manrope.medium.bolder : .medium
         let size = Manrope.size(34, as: .largeTitle, at: typeSize, cap: .accessibility3)
-        let largeFont = UIFont(name: cut.rawValue, size: size) ?? .preferredFont(forTextStyle: .largeTitle)
+        let largeFont = cut.uiFont(size: size)
         let large: [NSAttributedString.Key: Any] = [
             .foregroundColor: ink,
             .font: largeFont,

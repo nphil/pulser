@@ -50,6 +50,16 @@ extension XCTestCase {
         tap(app.tabBars.buttons[name], "the \(name) tab")
     }
 
+    /// Swipes up until `element` is on screen (a lazy list only builds what it shows).
+    @MainActor
+    func reveal(_ app: XCUIApplication, _ element: XCUIElement) {
+        var tries = 0
+        while !element.exists, tries < 8 {
+            app.swipeUp()
+            tries += 1
+        }
+    }
+
     @MainActor
     func back(_ app: XCUIApplication) {
         let bar = app.navigationBars.firstMatch
@@ -111,10 +121,13 @@ extension XCTestCase {
 
         // Search.
         tab(app, "Search")
+        shot("10-search-empty")
         let field = app.searchFields.firstMatch
-        if field.waitForExistence(timeout: 10) {
-            field.tap()
-            field.typeText("Plex")
+        let fallback = app.textFields.firstMatch
+        if field.waitForExistence(timeout: 10) || fallback.waitForExistence(timeout: 3) {
+            let target = field.exists ? field : fallback
+            target.tap()
+            target.typeText("Plex")
             shot("10-search")
         } else {
             XCTFail("The search field did not appear")

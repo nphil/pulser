@@ -38,7 +38,7 @@ struct ChannelsScreen: View {
                             }
                         }
                         if !others.isEmpty {
-                            SectionLabel(title: pinned.isEmpty ? "Channels" : "All channels", trailing: "\(others.count)")
+                            SectionLabel(title: pinned.isEmpty ? "Channels" : "All channels")
                                 .padding(.top, pinned.isEmpty ? 0 : Space.s2)
                             GroupCard {
                                 ForEach(Array(others.enumerated()), id: \.element.id) { index, summary in
@@ -57,7 +57,6 @@ struct ChannelsScreen: View {
             .themedBackdrop()
             .scrollTelemetry("Channels")
             .navigationTitle("Channels")
-            .navigationSubtitle("\(followed.count) followed")
             .navigationDestination(for: ChannelRoute.self) { ChannelScreen(model: model, id: $0.id) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -119,16 +118,16 @@ private struct ChannelRow: View {
         HStack(spacing: Space.s3) {
             IconTile(icon: ChannelIcon(raw: channel.icon, topic: channel.topic), hue: channel.hue)
             VStack(alignment: .leading, spacing: 1) {
-                Text(channel.displayName).font(.callout.weight(.semibold)).foregroundStyle(theme.ink).lineLimit(1)
+                Text(channel.displayName).font(.body.weight(.medium)).foregroundStyle(theme.ink).lineLimit(1)
                 if let text = summary.lastTitle ?? summary.lastBody {
-                    Text(text).font(.footnote).foregroundStyle(theme.ink2).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    Text(text).font(.subheadline).foregroundStyle(theme.ink2).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                 }
             }
             Spacer(minLength: Space.s2)
             VStack(alignment: .trailing, spacing: 6) {
                 if let time = summary.lastTime { RelativeTimeText(time: time).font(.caption).foregroundStyle(theme.ink2) }
                 if summary.unread > 0 {
-                    CountBadge(count: summary.unread, prominent: true)
+                    CountBadge(count: summary.unread)
                 } else if let until = channel.muteUntil, until > InboxStore.now() {
                     Image(systemName: "bell.slash.fill").font(.caption).foregroundStyle(theme.ink2).accessibilityLabel("Muted")
                 }
