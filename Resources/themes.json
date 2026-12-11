@@ -1,5 +1,5 @@
 {
- "schema": "lucent-colour-roles/1+pulser-backdrop/1",
+ "schema": "lucent-colour-roles/1+inbox-backdrop/1",
  "default": "rose-pine",
  "roles": [
   "canvas",

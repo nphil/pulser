@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build pulser-themes.json: Lucent roles from Stashify's generated CSS (+3 originals from Marquee), plus a backdrop block."""
+"""Build themes.json: Lucent roles from Stashify's generated CSS (+3 originals from Marquee), plus a backdrop block."""
 import json, re, sys
 CSS = "/data/home/stashify/web/src/styles/themes.generated.css"
 MQ = "/data/home/marquee-ios/Resources/themes.json"
@@ -80,7 +80,7 @@ def solve(t):              # largest backdrop.strength in (0,1] whose composited
         t["backdrop"]["strength"] = round(k, 3)
         if not ck.check(t)[0]: return
     t["backdrop"]["strength"] = 0
-out = {"schema":"lucent-colour-roles/1+pulser-backdrop/1","default":"rose-pine","roles":ROLES,"themes":[]}
+out = {"schema":"lucent-colour-roles/1+inbox-backdrop/1","default":"rose-pine","roles":ROLES,"themes":[]}
 for mode, lst in (("dark",DARK),("light",LIGHT)):
     for i,n,mood,lic,src in lst:
         c = stash(i) if src=="stashify" else mq[i]
@@ -88,5 +88,5 @@ for mode, lst in (("dark",DARK),("light",LIGHT)):
         fix_focus(c)
         t = {"id":i,"name":n,"mode":mode,"mood":mood,"licence":lic,"colors":c,"backdrop":backdrop(c, mode=="dark")}
         solve(t); out["themes"].append(t)
-json.dump(out, open(sys.argv[1] if len(sys.argv)>1 else "pulser-themes.json","w"), ensure_ascii=False, indent=1)
+json.dump(out, open(sys.argv[1] if len(sys.argv)>1 else "themes.json","w"), ensure_ascii=False, indent=1)
 print(len(out["themes"]), "themes")
