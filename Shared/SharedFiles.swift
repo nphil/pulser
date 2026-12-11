@@ -30,13 +30,11 @@ enum SharedFiles {
     @discardableResult
     static func writeNew(_ data: Data, name: String, in folder: String) throws -> Bool {
         guard let dir = directory(folder, create: true) else { throw CocoaError(.fileNoSuchFile) }
-        do {
-            try data.write(to: dir.appendingPathComponent(name), options: [.atomic, .withoutOverwriting, protection])
-            return true
-        } catch {
-            if exists(name, in: folder) { return false }
-            throw error
-        }
+        // `.withoutOverwriting` traps in Data.write (seen on the simulator), so the check is explicit. A rare double write
+        // of the same event writes identical content, which is harmless.
+        if exists(name, in: folder) { return false }
+        try data.write(to: dir.appendingPathComponent(name), options: [.atomic, protection])
+        return true
     }
 
     static func read(_ name: String, in folder: String) -> Data? {
