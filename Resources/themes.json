@@ -1,0 +1,3748 @@
+{
+ "schema": "lucent-colour-roles/1+pulser-backdrop/1",
+ "default": "rose-pine",
+ "roles": [
+  "canvas",
+  "sheet",
+  "scrim",
+  "glass",
+  "glassRaised",
+  "edge",
+  "edgeRaised",
+  "ink",
+  "ink2",
+  "ink3",
+  "focus",
+  "focusInk",
+  "trackOff",
+  "accent",
+  "accentInk",
+  "positive",
+  "warning",
+  "danger",
+  "info",
+  "live"
+ ],
+ "themes": [
+  {
+   "id": "rose-pine",
+   "name": "Rosé Pine",
+   "mode": "dark",
+   "mood": "Dusky violet and rose; the house default",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#191724",
+    "sheet": "#1F1D2EE8",
+    "scrim": "#120E1A6B",
+    "glass": "#120E1A66",
+    "glassRaised": "#2C263A8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#F2EFF6",
+    "ink2": "#F2EFF6A8",
+    "ink3": "#F2EFF66B",
+    "focus": "#F2EDE8FA",
+    "focusInk": "#17131F",
+    "trackOff": "#FFFFFF29",
+    "accent": "#A79BF5",
+    "accentInk": "#17131F",
+    "positive": "#9CCFD8",
+    "warning": "#F6C177",
+    "danger": "#EB6F92",
+    "info": "#9CCFD8",
+    "live": "#EB6F92"
+   },
+   "backdrop": {
+    "deep": "#100F17",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.6
+   }
+  },
+  {
+   "id": "rose-pine-moon",
+   "name": "Rosé Pine Moon",
+   "mode": "dark",
+   "mood": "Softer, lighter iris dusk",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#232136",
+    "sheet": "#2A273FE8",
+    "scrim": "#1816256B",
+    "glass": "#18162566",
+    "glassRaised": "#36334A8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#E0DEF4",
+    "ink2": "#E0DEF4A8",
+    "ink3": "#E0DEF46B",
+    "focus": "#EBEAF8FA",
+    "focusInk": "#1E1C2E",
+    "trackOff": "#FFFFFF29",
+    "accent": "#C4A7E7",
+    "accentInk": "#1E1C2E",
+    "positive": "#9CCFD8",
+    "warning": "#F6C177",
+    "danger": "#EB6F92",
+    "info": "#3E8FB0",
+    "live": "#EB6F92"
+   },
+   "backdrop": {
+    "deep": "#171523",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.325
+   }
+  },
+  {
+   "id": "catppuccin-mocha",
+   "name": "Catppuccin Mocha",
+   "mode": "dark",
+   "mood": "Warm mauve pastels on cocoa-navy",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#1E1E2E",
+    "sheet": "#313244E8",
+    "scrim": "#0C0C136B",
+    "glass": "#0C0C1366",
+    "glassRaised": "#3D3E4F8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#CDD6F4",
+    "ink2": "#CDD6F4E6",
+    "ink3": "#CDD6F48A",
+    "focus": "#E6EBFAFA",
+    "focusInk": "#1B1B29",
+    "trackOff": "#FFFFFF29",
+    "accent": "#CBA6F7",
+    "accentInk": "#1B1B29",
+    "positive": "#A6E3A1",
+    "warning": "#F9E2AF",
+    "danger": "#F38BA8",
+    "info": "#89B4FA",
+    "live": "#F38BA8"
+   },
+   "backdrop": {
+    "deep": "#14141E",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.65
+   }
+  },
+  {
+   "id": "catppuccin-macchiato",
+   "name": "Catppuccin Macchiato",
+   "mode": "dark",
+   "mood": "Mid-dark lavender-blue",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#24273A",
+    "sheet": "#363A4FE8",
+    "scrim": "#11121B6B",
+    "glass": "#11121B66",
+    "glassRaised": "#42465A8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#CAD3F5",
+    "ink2": "#CAD3F5D6",
+    "ink3": "#CAD3F599",
+    "focus": "#E5E9FAFA",
+    "focusInk": "#202334",
+    "trackOff": "#FFFFFF29",
+    "accent": "#C6A0F6",
+    "accentInk": "#202334",
+    "positive": "#A6DA95",
+    "warning": "#EED49F",
+    "danger": "#ED8796",
+    "info": "#8AADF4",
+    "live": "#ED8796"
+   },
+   "backdrop": {
+    "deep": "#171926",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.5
+   }
+  },
+  {
+   "id": "catppuccin-frappe",
+   "name": "Catppuccin Frappé",
+   "mode": "dark",
+   "mood": "Dusty, low-contrast blue-grey",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#303446",
+    "sheet": "#414559E8",
+    "scrim": "#191B256B",
+    "glass": "#191B2566",
+    "glassRaised": "#4C50638F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#D3DBF7",
+    "ink2": "#D3DBF7E6",
+    "ink3": "#D3DBF7A8",
+    "focus": "#E9EDFBFA",
+    "focusInk": "#2B2F3F",
+    "trackOff": "#FFFFFF29",
+    "accent": "#CA9EE6",
+    "accentInk": "#2B2F3F",
+    "positive": "#A6D189",
+    "warning": "#E5C890",
+    "danger": "#E78284",
+    "info": "#8CAAEE",
+    "live": "#E78284"
+   },
+   "backdrop": {
+    "deep": "#1F222E",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.525
+   }
+  },
+  {
+   "id": "tokyo-night",
+   "name": "Tokyo Night",
+   "mode": "dark",
+   "mood": "Neon city, deep indigo",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#1A1B26",
+    "sheet": "#292E42E8",
+    "scrim": "#090A0E6B",
+    "glass": "#090A0E66",
+    "glassRaised": "#363B4D8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#C0CAF5",
+    "ink2": "#C0CAF5E6",
+    "ink3": "#C0CAF599",
+    "focus": "#E0E5FAFA",
+    "focusInk": "#171822",
+    "trackOff": "#FFFFFF29",
+    "accent": "#7AA2F7",
+    "accentInk": "#171822",
+    "positive": "#9ECE6A",
+    "warning": "#E0AF68",
+    "danger": "#F7768E",
+    "info": "#7AA2F7",
+    "live": "#F7768E"
+   },
+   "backdrop": {
+    "deep": "#111219",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.675
+   }
+  },
+  {
+   "id": "tokyo-night-storm",
+   "name": "Tokyo Night Storm",
+   "mode": "dark",
+   "mood": "Stormier, lighter slate-blue",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#24283B",
+    "sheet": "#292E42E8",
+    "scrim": "#1316206B",
+    "glass": "#13162066",
+    "glassRaised": "#363B4D8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#C0CAF5",
+    "ink2": "#C0CAF5E6",
+    "ink3": "#C0CAF599",
+    "focus": "#E0E5FAFA",
+    "focusInk": "#202435",
+    "trackOff": "#FFFFFF29",
+    "accent": "#7AA2F7",
+    "accentInk": "#202435",
+    "positive": "#9ECE6A",
+    "warning": "#E0AF68",
+    "danger": "#F7768E",
+    "info": "#7AA2F7",
+    "live": "#F7768E"
+   },
+   "backdrop": {
+    "deep": "#171A26",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.55
+   }
+  },
+  {
+   "id": "dracula",
+   "name": "Dracula",
+   "mode": "dark",
+   "mood": "Vivid purple and pink on charcoal-violet",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#282A36",
+    "sheet": "#44475AE8",
+    "scrim": "#1D1E276B",
+    "glass": "#1D1E2766",
+    "glassRaised": "#4F52648F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#F8F8F2",
+    "ink2": "#F8F8F2D6",
+    "ink3": "#F8F8F28A",
+    "focus": "#FCFCF9FA",
+    "focusInk": "#242631",
+    "trackOff": "#FFFFFF29",
+    "accent": "#BD93F9",
+    "accentInk": "#242631",
+    "positive": "#50FA7B",
+    "warning": "#F1FA8C",
+    "danger": "#FF5555",
+    "info": "#8BE9FD",
+    "live": "#FF5555"
+   },
+   "backdrop": {
+    "deep": "#1A1B23",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.8
+   }
+  },
+  {
+   "id": "nord",
+   "name": "Nord",
+   "mode": "dark",
+   "mood": "Arctic blue-grey, frosty accents",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#2E3440",
+    "sheet": "#3B4252E8",
+    "scrim": "#21252E6B",
+    "glass": "#21252E66",
+    "glassRaised": "#474D5C8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#ECEFF4",
+    "ink2": "#ECEFF4D6",
+    "ink3": "#ECEFF48A",
+    "focus": "#F6F7FAFA",
+    "focusInk": "#292F3A",
+    "trackOff": "#FFFFFF29",
+    "accent": "#88C0D0",
+    "accentInk": "#292F3A",
+    "positive": "#A3BE8C",
+    "warning": "#EBCB8B",
+    "danger": "#D07079",
+    "info": "#81A1C1",
+    "live": "#D07079"
+   },
+   "backdrop": {
+    "deep": "#1E222A",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.575
+   }
+  },
+  {
+   "id": "gruvbox-dark",
+   "name": "Gruvbox Dark",
+   "mode": "dark",
+   "mood": "Retro warm brown, orange and cream",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#282828",
+    "sheet": "#3C3836E8",
+    "scrim": "#1517186B",
+    "glass": "#15171866",
+    "glassRaised": "#4844428F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#EBDBB2",
+    "ink2": "#EBDBB2E6",
+    "ink3": "#EBDBB28A",
+    "focus": "#F5EDD9FA",
+    "focusInk": "#242424",
+    "trackOff": "#FFFFFF29",
+    "accent": "#FE8019",
+    "accentInk": "#242424",
+    "positive": "#B8BB26",
+    "warning": "#FABD2F",
+    "danger": "#FB4934",
+    "info": "#83A598",
+    "live": "#FB4934"
+   },
+   "backdrop": {
+    "deep": "#1A1A1A",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.75
+   }
+  },
+  {
+   "id": "everforest-dark",
+   "name": "Everforest Dark",
+   "mode": "dark",
+   "mood": "Soft forest green-grey",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#2D353B",
+    "sheet": "#343F44E8",
+    "scrim": "#191E216B",
+    "glass": "#191E2166",
+    "glassRaised": "#404B4F8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#DED4BF",
+    "ink2": "#DED4BFE6",
+    "ink3": "#DED4BF99",
+    "focus": "#EFEADFFA",
+    "focusInk": "#293035",
+    "trackOff": "#FFFFFF29",
+    "accent": "#A7C080",
+    "accentInk": "#293035",
+    "positive": "#A7C080",
+    "warning": "#DBBC7F",
+    "danger": "#E67E80",
+    "info": "#7FBBB3",
+    "live": "#E67E80"
+   },
+   "backdrop": {
+    "deep": "#1D2226",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.45
+   }
+  },
+  {
+   "id": "kanagawa-wave",
+   "name": "Kanagawa Wave",
+   "mode": "dark",
+   "mood": "Ukiyo-e ink blue and persimmon",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#1F1F28",
+    "sheet": "#2A2A37E8",
+    "scrim": "#1010156B",
+    "glass": "#10101566",
+    "glassRaised": "#3737438F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#DCD7BA",
+    "ink2": "#DCD7BAD6",
+    "ink3": "#DCD7BA8A",
+    "focus": "#EEEBDDFA",
+    "focusInk": "#1C1C24",
+    "trackOff": "#FFFFFF29",
+    "accent": "#7E9CD8",
+    "accentInk": "#1C1C24",
+    "positive": "#98BB6C",
+    "warning": "#E6C384",
+    "danger": "#E46876",
+    "info": "#7E9CD8",
+    "live": "#E46876"
+   },
+   "backdrop": {
+    "deep": "#14141A",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.675
+   }
+  },
+  {
+   "id": "one-dark",
+   "name": "One Dark",
+   "mode": "dark",
+   "mood": "Atom classic, calm blue-grey",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#282C34",
+    "sheet": "#2C323CE8",
+    "scrim": "#1D20256B",
+    "glass": "#1D202566",
+    "glassRaised": "#393E488F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#C2C7D1",
+    "ink2": "#C2C7D1D6",
+    "ink3": "#C2C7D199",
+    "focus": "#E1E3E8FA",
+    "focusInk": "#24282F",
+    "trackOff": "#FFFFFF29",
+    "accent": "#528BFF",
+    "accentInk": "#24282F",
+    "positive": "#98C379",
+    "warning": "#E5C07B",
+    "danger": "#E06C75",
+    "info": "#61AFEF",
+    "live": "#E06C75"
+   },
+   "backdrop": {
+    "deep": "#1A1D22",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.475
+   }
+  },
+  {
+   "id": "ayu-mirage",
+   "name": "Ayu Mirage",
+   "mode": "dark",
+   "mood": "Dusk blue with golden accent",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#242936",
+    "sheet": "#282E3BE8",
+    "scrim": "#11141B6B",
+    "glass": "#11141B66",
+    "glassRaised": "#353B478F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#FEFAEC",
+    "ink2": "#FEFAECA8",
+    "ink3": "#FEFAEC6B",
+    "focus": "#FFFDF6FA",
+    "focusInk": "#202531",
+    "trackOff": "#FFFFFF29",
+    "accent": "#FFCC66",
+    "accentInk": "#202531",
+    "positive": "#D5FF80",
+    "warning": "#FFCD66",
+    "danger": "#F28779",
+    "info": "#73D0FF",
+    "live": "#F28779"
+   },
+   "backdrop": {
+    "deep": "#171B23",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.4
+   }
+  },
+  {
+   "id": "github-dark",
+   "name": "GitHub Dark",
+   "mode": "dark",
+   "mood": "Neutral, crisp, familiar",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#0D1117",
+    "sheet": "#161B22E8",
+    "scrim": "#0103066B",
+    "glass": "#01030666",
+    "glassRaised": "#24292F8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#E6EDF3",
+    "ink2": "#E6EDF3A8",
+    "ink3": "#E6EDF36B",
+    "focus": "#F3F6F9FA",
+    "focusInk": "#0C0F15",
+    "trackOff": "#FFFFFF29",
+    "accent": "#2F81F7",
+    "accentInk": "#0C0F15",
+    "positive": "#3FB950",
+    "warning": "#D29922",
+    "danger": "#F85149",
+    "info": "#2F81F7",
+    "live": "#F85149"
+   },
+   "backdrop": {
+    "deep": "#080B0F",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.825
+   }
+  },
+  {
+   "id": "nightfox",
+   "name": "Nightfox",
+   "mode": "dark",
+   "mood": "Deep blue-teal night",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#192330",
+    "sheet": "#212E3FE8",
+    "scrim": "#0E131A6B",
+    "glass": "#0E131A66",
+    "glassRaised": "#2E3B4B8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#CDCECF",
+    "ink2": "#CDCECFE6",
+    "ink3": "#CDCECF8A",
+    "focus": "#E6E7E7FA",
+    "focusInk": "#17202B",
+    "trackOff": "#FFFFFF29",
+    "accent": "#719CD6",
+    "accentInk": "#17202B",
+    "positive": "#81B29A",
+    "warning": "#DBC074",
+    "danger": "#C94F6D",
+    "info": "#719CD6",
+    "live": "#C94F6D"
+   },
+   "backdrop": {
+    "deep": "#10171F",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.675
+   }
+  },
+  {
+   "id": "material-palenight",
+   "name": "Material Palenight",
+   "mode": "dark",
+   "mood": "Purple-blue Material night",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#292D3E",
+    "sheet": "#303348E8",
+    "scrim": "#1719236B",
+    "glass": "#17192366",
+    "glassRaised": "#3C3F538F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#C5C9DF",
+    "ink2": "#C5C9DFD6",
+    "ink3": "#C5C9DF99",
+    "focus": "#E2E4EFFA",
+    "focusInk": "#252938",
+    "trackOff": "#FFFFFF29",
+    "accent": "#B854C9",
+    "accentInk": "#000000",
+    "positive": "#C3E88D",
+    "warning": "#FFCB6B",
+    "danger": "#F07178",
+    "info": "#82AAFF",
+    "live": "#F07178"
+   },
+   "backdrop": {
+    "deep": "#1B1D28",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.5
+   }
+  },
+  {
+   "id": "solarized-dark",
+   "name": "Solarized Dark",
+   "mode": "dark",
+   "mood": "Deep teal, precision-tuned classic",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#002B36",
+    "sheet": "#073642E8",
+    "scrim": "#001F276B",
+    "glass": "#001F2766",
+    "glassRaised": "#16424D8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#BBC4C5",
+    "ink2": "#BBC4C5E6",
+    "ink3": "#BBC4C599",
+    "focus": "#DDE2E2FA",
+    "focusInk": "#002731",
+    "trackOff": "#FFFFFF29",
+    "accent": "#268BD2",
+    "accentInk": "#000000",
+    "positive": "#859900",
+    "warning": "#B58900",
+    "danger": "#E33A35",
+    "info": "#268BD2",
+    "live": "#E33A35"
+   },
+   "backdrop": {
+    "deep": "#001C23",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.625
+   }
+  },
+  {
+   "id": "noir",
+   "name": "Noir",
+   "mode": "dark",
+   "mood": "True-black OLED, bone accent",
+   "licence": "original",
+   "colors": {
+    "canvas": "#000000",
+    "sheet": "#0E0E0FE8",
+    "scrim": "#0000006B",
+    "glass": "#00000066",
+    "glassRaised": "#1B1B1C8F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#F5F3F0",
+    "ink2": "#F5F3F0A8",
+    "ink3": "#F5F3F06B",
+    "focus": "#F8F7F5FA",
+    "focusInk": "#000000",
+    "trackOff": "#FFFFFF29",
+    "accent": "#E5E1D9",
+    "accentInk": "#000000",
+    "positive": "#A3CFB1",
+    "warning": "#D7C090",
+    "danger": "#E6A1A2",
+    "info": "#A2C1D5",
+    "live": "#EA968F"
+   },
+   "backdrop": {
+    "deep": "#000000",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.6
+   }
+  },
+  {
+   "id": "ember",
+   "name": "Ember",
+   "mode": "dark",
+   "mood": "Glowing orange on warm brown-black",
+   "licence": "original",
+   "colors": {
+    "canvas": "#251109",
+    "sheet": "#3B2318E8",
+    "scrim": "#190C066B",
+    "glass": "#190C0666",
+    "glassRaised": "#462F258F",
+    "edge": "#FFFFFF1F",
+    "edgeRaised": "#FFFFFF33",
+    "ink": "#F9ECE1",
+    "ink2": "#F9ECE1A8",
+    "ink3": "#F9ECE16B",
+    "focus": "#FBF3EBFA",
+    "focusInk": "#1F0E08",
+    "trackOff": "#FFFFFF29",
+    "accent": "#FC7A25",
+    "accentInk": "#1F0E08",
+    "positive": "#52D765",
+    "warning": "#FCB600",
+    "danger": "#FE5360",
+    "info": "#62B9FC",
+    "live": "#FE423E"
+   },
+   "backdrop": {
+    "deep": "#180B06",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.22
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.12
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.12
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "top": 0.0,
+     "mid": 0.28,
+     "bottom": 0.8
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      6,
+      18,
+      0.25
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.625
+   }
+  },
+  {
+   "id": "rose-pine-dawn",
+   "name": "Rosé Pine Dawn",
+   "mode": "light",
+   "mood": "Warm parchment, iris accent",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FAF4ED",
+    "sheet": "#FFFAF3EB",
+    "scrim": "#FAF4ED4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#17131F",
+    "ink2": "#17131FA8",
+    "ink3": "#17131F6B",
+    "focus": "#17131FF2",
+    "focusInk": "#FAF4ED",
+    "trackOff": "#17131F1F",
+    "accent": "#907AA9",
+    "accentInk": "#17131F",
+    "positive": "#286983",
+    "warning": "#BE7A0E",
+    "danger": "#B4637A",
+    "info": "#56949F",
+    "live": "#B4637A"
+   },
+   "backdrop": {
+    "deep": "#FAF4ED",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.825
+   }
+  },
+  {
+   "id": "catppuccin-latte",
+   "name": "Catppuccin Latte",
+   "mode": "light",
+   "mood": "Creamy lavender light",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#EFF1F5",
+    "sheet": "#E6E9EFEB",
+    "scrim": "#EFF1F54D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#3F4157",
+    "ink2": "#3F4157E6",
+    "ink3": "#3F4157A8",
+    "focus": "#3F4157FA",
+    "focusInk": "#EFF1F5",
+    "trackOff": "#3F41571F",
+    "accent": "#8839EF",
+    "accentInk": "#FFFFFF",
+    "positive": "#379821",
+    "warning": "#BD7500",
+    "danger": "#D20F39",
+    "info": "#1E66F5",
+    "live": "#D20F39"
+   },
+   "backdrop": {
+    "deep": "#EFF1F5",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.55
+   }
+  },
+  {
+   "id": "tokyo-night-day",
+   "name": "Tokyo Night Day",
+   "mode": "light",
+   "mood": "Cool daylight blue-grey",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#E1E2E7",
+    "sheet": "#D0D5E3EB",
+    "scrim": "#E1E2E74D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#20376E",
+    "ink2": "#20376EE6",
+    "ink3": "#20376EA8",
+    "focus": "#20376EFA",
+    "focusInk": "#E1E2E7",
+    "trackOff": "#20376E1F",
+    "accent": "#2575E0",
+    "accentInk": "#000000",
+    "positive": "#587539",
+    "warning": "#8C6C3E",
+    "danger": "#E8135B",
+    "info": "#2575E0",
+    "live": "#E8135B"
+   },
+   "backdrop": {
+    "deep": "#E1E2E7",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.7
+   }
+  },
+  {
+   "id": "gruvbox-light",
+   "name": "Gruvbox Light",
+   "mode": "light",
+   "mood": "Retro cream paper",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FBF1C7",
+    "sheet": "#F9F5D7EB",
+    "scrim": "#FBF1C74D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#3C3836",
+    "ink2": "#3C3836D6",
+    "ink3": "#3C383699",
+    "focus": "#3C3836FA",
+    "focusInk": "#FBF1C7",
+    "trackOff": "#3C38361F",
+    "accent": "#AF3A03",
+    "accentInk": "#FFFFFF",
+    "positive": "#79740E",
+    "warning": "#B57614",
+    "danger": "#9D0006",
+    "info": "#076678",
+    "live": "#9D0006"
+   },
+   "backdrop": {
+    "deep": "#FBF1C7",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.5
+   }
+  },
+  {
+   "id": "everforest-light",
+   "name": "Everforest Light",
+   "mode": "light",
+   "mood": "Pale sage and straw",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FDF6E3",
+    "sheet": "#F4F0D9EB",
+    "scrim": "#FDF6E34D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#3C454A",
+    "ink2": "#3C454AE6",
+    "ink3": "#3C454AA8",
+    "focus": "#3C454AFA",
+    "focusInk": "#FDF6E3",
+    "trackOff": "#3C454A1F",
+    "accent": "#809200",
+    "accentInk": "#000000",
+    "positive": "#809200",
+    "warning": "#B27F00",
+    "danger": "#F3504E",
+    "info": "#3892C3",
+    "live": "#F3504E"
+   },
+   "backdrop": {
+    "deep": "#FDF6E3",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.85
+   }
+  },
+  {
+   "id": "solarized-light",
+   "name": "Solarized Light",
+   "mode": "light",
+   "mood": "Warm cream, teal and orange",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FDF6E3",
+    "sheet": "#EEE8D5EB",
+    "scrim": "#FDF6E34D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#384448",
+    "ink2": "#384448E6",
+    "ink3": "#384448A8",
+    "focus": "#384448FA",
+    "focusInk": "#FDF6E3",
+    "trackOff": "#3844481F",
+    "accent": "#268BD2",
+    "accentInk": "#000000",
+    "positive": "#7B8E00",
+    "warning": "#A87F00",
+    "danger": "#DC322F",
+    "info": "#268BD2",
+    "live": "#DC322F"
+   },
+   "backdrop": {
+    "deep": "#FDF6E3",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.775
+   }
+  },
+  {
+   "id": "one-light",
+   "name": "One Light",
+   "mode": "light",
+   "mood": "Atom light, clean blue",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FAFAFA",
+    "sheet": "#FFFFFFEB",
+    "scrim": "#FAFAFA4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#383A42",
+    "ink2": "#383A42D6",
+    "ink3": "#383A4299",
+    "focus": "#383A42FA",
+    "focusInk": "#FAFAFA",
+    "trackOff": "#383A421F",
+    "accent": "#526FFF",
+    "accentInk": "#000000",
+    "positive": "#50A14F",
+    "warning": "#C18401",
+    "danger": "#E45649",
+    "info": "#4078F2",
+    "live": "#E45649"
+   },
+   "backdrop": {
+    "deep": "#FAFAFA",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.775
+   }
+  },
+  {
+   "id": "ayu-light",
+   "name": "Ayu Light",
+   "mode": "light",
+   "mood": "Bright white, orange accent",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FCFCFC",
+    "sheet": "#FAFAFAEB",
+    "scrim": "#FCFCFC4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#020A12",
+    "ink2": "#020A12A8",
+    "ink3": "#020A127A",
+    "focus": "#020A12FA",
+    "focusInk": "#FCFCFC",
+    "trackOff": "#020A121F",
+    "accent": "#CE7E00",
+    "accentInk": "#020A12",
+    "positive": "#759D00",
+    "warning": "#BF8500",
+    "danger": "#E7696A",
+    "info": "#0599DA",
+    "live": "#E7696A"
+   },
+   "backdrop": {
+    "deep": "#FCFCFC",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 1.0
+   }
+  },
+  {
+   "id": "github-light",
+   "name": "GitHub Light",
+   "mode": "light",
+   "mood": "Neutral, crisp, familiar",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FFFFFF",
+    "sheet": "#F6F8FAEB",
+    "scrim": "#FFFFFF4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#1F2328",
+    "ink2": "#1F2328B8",
+    "ink3": "#1F23288A",
+    "focus": "#1F2328FA",
+    "focusInk": "#FFFFFF",
+    "trackOff": "#1F23281F",
+    "accent": "#0969DA",
+    "accentInk": "#FFFFFF",
+    "positive": "#1A7F37",
+    "warning": "#9A6700",
+    "danger": "#CF222E",
+    "info": "#0969DA",
+    "live": "#CF222E"
+   },
+   "backdrop": {
+    "deep": "#FFFFFF",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.7
+   }
+  },
+  {
+   "id": "kanagawa-lotus",
+   "name": "Kanagawa Lotus",
+   "mode": "light",
+   "mood": "Washi paper and ink",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#F2ECBC",
+    "sheet": "#E5DDB0EB",
+    "scrim": "#F2ECBC4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#3B3B46",
+    "ink2": "#3B3B46E6",
+    "ink3": "#3B3B46A8",
+    "focus": "#3B3B46FA",
+    "focusInk": "#F2ECBC",
+    "trackOff": "#3B3B461F",
+    "accent": "#4D699B",
+    "accentInk": "#FFFFFF",
+    "positive": "#6B844A",
+    "warning": "#BD6500",
+    "danger": "#C84053",
+    "info": "#4D699B",
+    "live": "#C84053"
+   },
+   "backdrop": {
+    "deep": "#F2ECBC",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.725
+   }
+  },
+  {
+   "id": "dayfox",
+   "name": "Dayfox",
+   "mode": "light",
+   "mood": "Warm sand with teal-blue",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#F6F2EE",
+    "sheet": "#E4DCD4EB",
+    "scrim": "#F6F2EE4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#3D2B5A",
+    "ink2": "#3D2B5AD6",
+    "ink3": "#3D2B5A99",
+    "focus": "#3D2B5AFA",
+    "focusInk": "#F6F2EE",
+    "trackOff": "#3D2B5A1F",
+    "accent": "#2848A9",
+    "accentInk": "#FFFFFF",
+    "positive": "#396847",
+    "warning": "#AC5402",
+    "danger": "#A5222F",
+    "info": "#2848A9",
+    "live": "#A5222F"
+   },
+   "backdrop": {
+    "deep": "#F6F2EE",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.625
+   }
+  },
+  {
+   "id": "dawnfox",
+   "name": "Dawnfox",
+   "mode": "light",
+   "mood": "Soft rose-lavender morning",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FAF4ED",
+    "sheet": "#EBE5DFEB",
+    "scrim": "#FAF4ED4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#413E5B",
+    "ink2": "#413E5BE6",
+    "ink3": "#413E5BA8",
+    "focus": "#413E5BFA",
+    "focusInk": "#FAF4ED",
+    "trackOff": "#413E5B1F",
+    "accent": "#286983",
+    "accentInk": "#FFFFFF",
+    "positive": "#618774",
+    "warning": "#B77400",
+    "danger": "#B4637A",
+    "info": "#286983",
+    "live": "#B4637A"
+   },
+   "backdrop": {
+    "deep": "#FAF4ED",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.65
+   }
+  },
+  {
+   "id": "material-lighter",
+   "name": "Material Lighter",
+   "mode": "light",
+   "mood": "Airy white, teal accent",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FAFAFA",
+    "sheet": "#FFFFFFEB",
+    "scrim": "#FAFAFA4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#3B4D55",
+    "ink2": "#3B4D55E6",
+    "ink3": "#3B4D55A8",
+    "focus": "#3B4D55FA",
+    "focusInk": "#FAFAFA",
+    "trackOff": "#3B4D551F",
+    "accent": "#009FB4",
+    "accentInk": "#000000",
+    "positive": "#769C3C",
+    "warning": "#CA8000",
+    "danger": "#E53935",
+    "info": "#6182B8",
+    "live": "#E53935"
+   },
+   "backdrop": {
+    "deep": "#FAFAFA",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.625
+   }
+  },
+  {
+   "id": "flexoki-light",
+   "name": "Flexoki Light",
+   "mode": "light",
+   "mood": "Inky paper, warm and readable",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FFFCF0",
+    "sheet": "#F2F0E5EB",
+    "scrim": "#FFFCF04D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#100F0F",
+    "ink2": "#100F0FA8",
+    "ink3": "#100F0F7A",
+    "focus": "#100F0FFA",
+    "focusInk": "#FFFCF0",
+    "trackOff": "#100F0F1F",
+    "accent": "#205EA6",
+    "accentInk": "#FFFFFF",
+    "positive": "#66800B",
+    "warning": "#AD8301",
+    "danger": "#AF3029",
+    "info": "#205EA6",
+    "live": "#AF3029"
+   },
+   "backdrop": {
+    "deep": "#FFFCF0",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.75
+   }
+  },
+  {
+   "id": "night-owl-light",
+   "name": "Night Owl Light",
+   "mode": "light",
+   "mood": "Cool white, daylight owl",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FBFBFB",
+    "sheet": "#F6F6F6EB",
+    "scrim": "#FBFBFB4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#403F53",
+    "ink2": "#403F53D6",
+    "ink3": "#403F53A8",
+    "focus": "#403F53FA",
+    "focusInk": "#FBFBFB",
+    "trackOff": "#403F531F",
+    "accent": "#994CC3",
+    "accentInk": "#FFFFFF",
+    "positive": "#08916A",
+    "warning": "#AF8800",
+    "danger": "#DE3D3B",
+    "info": "#288ED7",
+    "live": "#DE3D3B"
+   },
+   "backdrop": {
+    "deep": "#FBFBFB",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.55
+   }
+  },
+  {
+   "id": "papercolor-light",
+   "name": "PaperColor Light",
+   "mode": "light",
+   "mood": "Print-like, muted red and blue",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#EEEEEE",
+    "sheet": "#E4E4E4EB",
+    "scrim": "#EEEEEE4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#3F3F3F",
+    "ink2": "#3F3F3FE6",
+    "ink3": "#3F3F3FA8",
+    "focus": "#3F3F3FFA",
+    "focusInk": "#EEEEEE",
+    "trackOff": "#3F3F3F1F",
+    "accent": "#005F87",
+    "accentInk": "#FFFFFF",
+    "positive": "#008700",
+    "warning": "#D55E00",
+    "danger": "#AF0000",
+    "info": "#005FAF",
+    "live": "#AF0000"
+   },
+   "backdrop": {
+    "deep": "#EEEEEE",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.525
+   }
+  },
+  {
+   "id": "selenized-light",
+   "name": "Selenized Light",
+   "mode": "light",
+   "mood": "Tuned-contrast cream",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FBF3DB",
+    "sheet": "#ECE3CCEB",
+    "scrim": "#FBF3DB4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#364347",
+    "ink2": "#364347E6",
+    "ink3": "#364347A8",
+    "focus": "#364347FA",
+    "focusInk": "#FBF3DB",
+    "trackOff": "#3643471F",
+    "accent": "#0072D4",
+    "accentInk": "#FFFFFF",
+    "positive": "#489100",
+    "warning": "#9F7D00",
+    "danger": "#D2212D",
+    "info": "#0072D4",
+    "live": "#D2212D"
+   },
+   "backdrop": {
+    "deep": "#FBF3DB",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.65
+   }
+  },
+  {
+   "id": "alucard",
+   "name": "Alucard",
+   "mode": "light",
+   "mood": "Dracula's light twin, cream with purple",
+   "licence": "MIT",
+   "colors": {
+    "canvas": "#FFFBEB",
+    "sheet": "#FFFBEBEB",
+    "scrim": "#FFFBEB4D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#1F1F1F",
+    "ink2": "#1F1F1FB8",
+    "ink3": "#1F1F1F8A",
+    "focus": "#1F1F1FFA",
+    "focusInk": "#FFFBEB",
+    "trackOff": "#1F1F1F1F",
+    "accent": "#644AC9",
+    "accentInk": "#FFFFFF",
+    "positive": "#14710A",
+    "warning": "#846E15",
+    "danger": "#CB3A2A",
+    "info": "#036A96",
+    "live": "#CB3A2A"
+   },
+   "backdrop": {
+    "deep": "#FFFBEB",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.75
+   }
+  },
+  {
+   "id": "oxocarbon-light",
+   "name": "Oxocarbon Light",
+   "mode": "light",
+   "mood": "IBM Carbon cool white",
+   "licence": "Apache-2.0",
+   "colors": {
+    "canvas": "#F2F4F8",
+    "sheet": "#FFFFFFEB",
+    "scrim": "#F2F4F84D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#37474F",
+    "ink2": "#37474FE6",
+    "ink3": "#37474FA8",
+    "focus": "#37474FFA",
+    "focusInk": "#F2F4F8",
+    "trackOff": "#37474F1F",
+    "accent": "#0F62FE",
+    "accentInk": "#FFFFFF",
+    "positive": "#17A14A",
+    "warning": "#E76400",
+    "danger": "#EC5194",
+    "info": "#0F62FE",
+    "live": "#EC5194"
+   },
+   "backdrop": {
+    "deep": "#F2F4F8",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.6
+   }
+  },
+  {
+   "id": "paper",
+   "name": "Paper",
+   "mode": "light",
+   "mood": "Newsprint white, ink-blue accent",
+   "licence": "original",
+   "colors": {
+    "canvas": "#FBFAF6",
+    "sheet": "#FFFEFBEB",
+    "scrim": "#FBFAF64D",
+    "glass": "#FFFFFF85",
+    "glassRaised": "#FFFFFFB8",
+    "edge": "#FFFFFFD9",
+    "edgeRaised": "#FFFFFFE6",
+    "ink": "#1B1B19",
+    "ink2": "#1B1B19A8",
+    "ink3": "#1B1B196B",
+    "focus": "#1B1B19F2",
+    "focusInk": "#FEFEFC",
+    "trackOff": "#1B1B191F",
+    "accent": "#2B50C7",
+    "accentInk": "#FFFFFF",
+    "positive": "#0E7744",
+    "warning": "#9D6301",
+    "danger": "#BA082A",
+    "info": "#0C68A3",
+    "live": "#C40C22"
+   },
+   "backdrop": {
+    "deep": "#FBFAF6",
+    "glows": [
+     {
+      "colour": "accent",
+      "x": 0.06,
+      "y": -0.1,
+      "rx": 1.1,
+      "ry": 0.6,
+      "alpha": 0.3
+     },
+     {
+      "colour": "live",
+      "x": 1.04,
+      "y": 0.0,
+      "rx": 0.9,
+      "ry": 0.55,
+      "alpha": 0.16
+     },
+     {
+      "colour": "info",
+      "x": 0.5,
+      "y": 1.25,
+      "rx": 1.0,
+      "ry": 0.7,
+      "alpha": 0.16
+     }
+    ],
+    "mesh": {
+     "cols": 3,
+     "rows": 3,
+     "colours": [
+      "accent/.55",
+      "info/.40",
+      "deep",
+      "live/.30",
+      "accent/.34",
+      "info/.26",
+      "deep",
+      "accent/.30",
+      "deep"
+     ]
+    },
+    "veil": {
+     "radial": 0.45
+    },
+    "card": {
+     "radius": 24,
+     "fillBlur": 0,
+     "stroke": "edge",
+     "shadow": [
+      0,
+      2,
+      4,
+      0.12
+     ]
+    },
+    "motion": {
+     "driftSeconds": 40,
+     "fps": 10
+    },
+    "strength": 0.45
+   }
+  }
+ ]
+}
