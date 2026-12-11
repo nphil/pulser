@@ -26,3 +26,16 @@ Results from Nitin's iPhone. Anything not listed here is untested on hardware.
 | D12 | Away from home: status line, then back home | "Away from home" line, then history and registration catch up | untested |
 
 Signing key backup: Nitin saved the key, both App Store Connect keys and the certificate in Vaultwarden ("Apple developer keys", 2026-12-11); the server and NAS copies of the key were deleted. The only other working copy is the GitHub secret `DIST_CERT_P12`.
+
+## Delivery through the relay (HomeLabber 1.33.0, Pulser build after WP1.3), 2026-12-11
+
+| # | Check | Result |
+|---|---|---|
+| R1 | Pairing with a one-time code, registration, "Send a test" while locked | **Pass** 16:17: arrived, opened on the phone (sealed), relay → Apple in 207 ms |
+| R2 | Real ntfy messages on `beastnas-server` (priorities 5, 3, 2) | **Pass**: relay → Apple in 64–67 ms each |
+| R3 | Urgent (5) breaks through Do Not Disturb | **Fail, then pass.** First try all three were held ("While in Do Not Disturb"): the Focus had Time Sensitive Notifications **off**. After Nitin turned it on, a new urgent message showed on the locked screen labelled TIME SENSITIVE under "Priority Notifications". The communication-style alert does not block it. First run must tell the user to allow Time Sensitive in each Focus (PLAN 6.3) |
+| R4 | Normal (3) and low (2) stay quiet during Do Not Disturb | **Pass** (held in "While in Do Not Disturb") |
+| R5 | iOS notification summaries | iOS 27 summarised the stacked Pulser alerts into one italic line. Settings › Notifications › Pulser › Summarize Notifications can turn it off; Pulser's first run should mention it |
+| R6 | Per-channel picture | not yet: every channel shows the default bell until the app writes channel avatars (phase 3) |
+
+Gate G1 (urgent alerts break through Focus): **met**, with the Focus setting above.
