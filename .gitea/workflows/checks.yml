@@ -23,5 +23,13 @@ jobs:
     # Informative until a forge run shows the runner can pull and run the image; the gates above are the required checks.
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      # The Swift image has no Node, which actions/checkout needs, so the checkout is a plain clone.
+      - name: Checkout
+        run: |
+          git clone --quiet "${{ github.server_url }}/${{ github.repository }}.git" .
+          git checkout --quiet "${{ github.sha }}"
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: http.extraheader
+          GIT_CONFIG_VALUE_0: "Authorization: token ${{ github.token }}"
       - run: swift test --package-path Packages/InboxCore
