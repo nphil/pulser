@@ -14,6 +14,11 @@ on:
       - tools/**
       - .github/**
   workflow_dispatch:
+    inputs:
+      gallery:
+        description: Also screenshot all 40 themes (about 20 minutes)
+        type: boolean
+        default: false
 
 # One queue per ref: a second push waits for the first run instead of racing it. `supersede.yml`
 # cancels the older run once it has finished.
@@ -224,6 +229,8 @@ jobs:
       - name: UI tests and screenshots
         env:
           UDID: ${{ steps.simulator.outputs.udid }}
+          GALLERY_INPUT: ${{ inputs.gallery }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           mkdir -p screens
           xcrun simctl bootstatus "$UDID" -b
@@ -243,7 +250,10 @@ jobs:
             return "${PIPESTATUS[0]}"
           }
           # The accessibility run needs Increase Contrast on in the simulator, so it runs apart from the rest.
-          run_tests UITests -only-testing:UITests -skip-testing:UITests/AccessibilityScreenshotTests
+          # The 40-theme gallery is slow (one launch per theme): only on request, or with [gallery] in the commit message.
+          SKIP=(-skip-testing:UITests/AccessibilityScreenshotTests)
+          if [ "$GALLERY_INPUT" != true ] && ! grep -qF '[gallery]' <<<"$COMMIT_MESSAGE"; then SKIP+=(-skip-testing:UITests/ThemeGalleryTests); fi
+          run_tests UITests -only-testing:UITests "${SKIP[@]}"
           STATUS=$?
           xcrun simctl ui "$UDID" increase_contrast enabled
           run_tests UITestsAccess -only-testing:UITests/AccessibilityScreenshotTests

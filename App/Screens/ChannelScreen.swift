@@ -118,9 +118,11 @@ struct ChannelScreen: View {
                 if let until = channel.muteUntil, until > InboxStore.now() {
                     StatusChip(text: muteText(until), symbol: "bell.slash.fill", tone: .warning)
                 } else {
-                    StatusChip(text: "Alerts on", symbol: "bell.fill")
+                    let rules = ChannelAlertRules.detect(channel.priorityRules)
+                    StatusChip(text: rules.map { AlertRulesSheet.thresholdTitle($0.threshold) } ?? "Custom alerts", symbol: "bell")
+                    if rules?.breaksThroughFocus == true { StatusChip(text: "Breaks through Focus", symbol: "clock") }
                 }
-                StatusChip(text: unread == 0 ? "All read" : "\(unread) unread", symbol: unread == 0 ? "checkmark" : "circle.fill")
+                if unread > 0 { StatusChip(text: "\(unread) unread", symbol: "circle.fill") }
             }
             .padding(.top, Space.s3)
         }
