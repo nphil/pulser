@@ -23,14 +23,15 @@ named `...Ms` or `serverTime` are **milliseconds**.
 | `rate_limited` | 429 | pairing 5/min per address, test 6/min per device |
 | `relay_disabled` | 503 | the relay switch is off |
 | `relay_unconfigured` | 503 | the relay has no `ntfy-relay` connection yet |
+| `ntfy_unavailable` | 503 | a topic check could not reach ntfy; `Retry-After: 30`, nothing was stored |
 
 ## 2. Routes
 
 ### `POST /pair` (no token; pairing code)
 Request `{"code":"ABCD-EFGH","deviceId":"<uuid>","deviceName":"Nitin's iPhone"}` (code is case-insensitive, dash optional; 8 characters of
 `ABCDEFGHJKMNPQRSTUVWXYZ23456789`). Single use, valid 10 minutes, 5 attempts per minute per address.
-Reply `200 {"deviceId":"<uuid>","token":"hlnr_...","allowedTopics":null | ["media","backup-*"]}`. The token is shown once. Pairing an already
-paired device id issues a new token and revokes the old one.
+Reply `200 {"deviceId":"<uuid>","token":"hlnr_...","allowedTopics":null | ["media","backup-*"]}`. The token is shown once. The device id is kept in the spelling sent (it is part of every sealing AAD and notification id) and echoed back; the relay compares ids case-insensitively. Pairing an already
+paired device id issues a new token and revokes the old one. A phone that wants to **keep** its subscriptions and journal must send its current `Authorization: Bearer hlnr_...` header with the pairing request; without a valid token for that same id the relay starts a fresh record (no topics, no journal, sequence numbers from 1) and the phone registers again. A stale or foreign token on `/pair` is simply ignored.
 
 ### `PUT /devices/{id}` (device token): whole registration, idempotent
 ```
@@ -51,10 +52,11 @@ A changed `sealing.key` (with a new `keyId`; the same `keyId` with different key
 Each topic is checked with ntfy (`GET <origin>/<topic>/auth` with the relay's token) and against the pairing's allowed patterns.
 Reply `200`:
 ```
-{ "applied": true, "revision": 12, "accepted": ["media"], "rejected": [{"topic":"x","reason":"denied|pattern|invalid|unavailable"}],
+{ "applied": true, "revision": 12, "accepted": ["media"], "rejected": [{"topic":"x","reason":"denied|pattern|invalid"}],
   "highSeq": 1042, "serverTime": 1800000000123 }
 ```
-`unavailable` means ntfy could not be asked: retry later.
+If ntfy cannot be asked about any topic the relay answers `503 ntfy_unavailable` with `Retry-After: 30` and keeps the previous registration unchanged (the revision is not consumed): retry later with the same body.
+A registration is bound to the ntfy origin it names; if the relay's ntfy server changes, the phone must register again before anything is delivered from the new server.
 
 ### `GET /devices/{id}/journal?after=<seq>&limit=200` (device token)
 Entries with `s > after`, ascending, at most `limit` (default and maximum 200), pushed or held, each sealed (section 4) with the current key. Journal entries are never size-shortened (no `tr`), and held rows are sealed with `lv: "passive"`.
