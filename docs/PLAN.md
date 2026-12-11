@@ -519,9 +519,10 @@ Reliability:
   to `ad-hoc`). Then verify the **exported** IPA and fail otherwise: both signatures valid; each embedded profile is the expected
   one, lists nphil's device and has more than 30 days left; entitlements on the app (push environment, time-sensitive, App Group,
   keychain group) and on the extension (App Group, keychain group).
-- **His go-ahead.** `[VERIFY]` whether his GitHub plan allows a required reviewer on an environment in a private repository;
-  if so the signing secrets live in such an environment with him as the reviewer. If not, the rule is procedural: the agent asks,
-  he says go, then the agent starts the job. Prove which it is **before** any secret is uploaded.
+- **His go-ahead (settled 2026-12-11).** GitHub refused a required reviewer on `nphil/pulser` ("the billing plan does not
+  support" it), so the rule is procedural: the agent asks, nphil says go, then the agent starts `signed.yml` by hand. The signing
+  secrets are repository secrets. The private signing key was made on the server (`~/.local/share/pulser-signing/`, mode 0700,
+  never printed or committed) together with its certificate request; it is deleted there once nphil's Vaultwarden backup is confirmed.
 - **Local loop for agents:** a Swift 6.2+ toolchain under `~/toolchains/swift`; run `swift test --package-path Packages/InboxCore`
   before every push that touches it (about 30 s on Marquee).
 - **Install on the phone:** over the air: an HTTPS page with a trusted certificate, an `itms-services` link to a manifest, and a
