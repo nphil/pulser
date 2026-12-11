@@ -113,7 +113,7 @@ Push body (the HTTP/2 request body to Apple). Key order is fixed; no whitespace;
 
 `sound` is omitted for passive or no sound; a string for others; for critical `{"critical":1,"name":"<name>","volume":1}`.
 `delete` and `clear` events are background pushes: `{"aps":{"content-available":1},"v":1,"s":..,"k":..,"n":..,"c":..}`
-(headers `apns-push-type: background`, `apns-priority: 5`, no `apns-collapse-id`... the notification id is still the collapse id so a newer one replaces an older queued one).
+(headers `apns-push-type: background`, `apns-priority: 5`, `apns-collapse-id` = notification id).
 
 - Cipher AES-256-GCM, 12-byte random nonce per encryption, 16-byte tag appended to the ciphertext. `n` and `c` are base64url, no padding.
 - Authenticated data (UTF-8, not encrypted): `1|<device id>|<s>|<k>`. Device id is written exactly as the phone sent it.
