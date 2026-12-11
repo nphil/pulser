@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// What a channel's icon is: an SF Symbol, an emoji, or the picture the user chose (kept as the avatar file the extension reads).
-enum ChannelIcon: Equatable, Sendable {
+enum ChannelIcon: Hashable, Sendable {
     case symbol(String)
     case emoji(String)
     case picture(topic: String, stamp: String)
