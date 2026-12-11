@@ -20,8 +20,6 @@ jobs:
     name: InboxCore tests (Swift 6.2, Linux)
     runs-on: ubuntu-latest
     container: swift:6.2
-    # Informative until a forge run shows the runner can pull and run the image; the gates above are the required checks.
-    continue-on-error: true
     steps:
       # The Swift image has no Node, which actions/checkout needs, so the checkout is a plain clone.
       - name: Checkout

@@ -8,7 +8,7 @@
 - First CI runs (see the latest GitHub and forge runs).
 
 ## Untested
-- Forge `swift:6.2` step: image pulls; checkout is a plain clone (no Node in the image). Non-blocking until seen green.
+- Forge `swift:6.2` step: image pulls; checkout is a plain clone (no Node in the image). Verified green on the forge (run 4205), so it is required.
 - Everything on a real phone (nothing runs there yet).
 
 ## Next
