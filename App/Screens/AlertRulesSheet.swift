@@ -77,7 +77,7 @@ struct AlertRulesSheet: View {
         }
     }
 
-    private static func thresholdTitle(_ value: AlertThreshold) -> String {
+    static func thresholdTitle(_ value: AlertThreshold) -> String {
         switch value {
         case .everything: "Everything"
         case .highAndUrgent: "High and urgent"

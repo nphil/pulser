@@ -51,6 +51,18 @@ struct InboxScreen: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        Picker("Show", selection: $model.filter) {
+                            Text("All").tag(InboxFilter.all)
+                            Text("Unread").tag(InboxFilter.unread)
+                            Text("Important").tag(InboxFilter.important)
+                        }
+                    } label: {
+                        Image(systemName: "line.3.horizontal.decrease").accessibilityLabel("Show")
+                    }
+                    .accessibilityIdentifier("inbox.filterMenu")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
                         Button("Mark all read", systemImage: "checkmark.circle") { model.markAllRead() }
                             .accessibilityIdentifier("inbox.markAll")
                     } label: {
