@@ -22,6 +22,7 @@ named `...Ms` or `serverTime` are **milliseconds**.
 | `unprocessable` | 422 | well-formed but refused: `origin_mismatch`, `bundle_not_allowed`, `too_many_topics` (more than 150), `invalid_token_format`; the specific reason is in `error.reason` |
 | `rate_limited` | 429 | pairing 5/min per address, test 6/min per device |
 | `relay_disabled` | 503 | the relay switch is off |
+| `relay_unconfigured` | 503 | the relay has no `ntfy-relay` connection yet |
 
 ## 2. Routes
 
@@ -46,7 +47,7 @@ paired device id issues a new token and revokes the old one.
 ```
 Max body 64 KB. `apple: null` or `permissions.alerts:false` sets the phone `disabled` (events still journalled as held).
 A changed Apple token raises the token generation; the same token on another device row removes that row.
-A changed `sealing.key` keeps the previous key until every push sealed with it has expired.
+A changed `sealing.key` (with a new `keyId`; the same `keyId` with different key bytes is `422 key_id_reused`) takes effect for every push sealed from then on; the relay seals at send time and keeps no previous key, so the phone keeps the old key for pushes already at Apple.
 Each topic is checked with ntfy (`GET <origin>/<topic>/auth` with the relay's token) and against the pairing's allowed patterns.
 Reply `200`:
 ```
@@ -56,7 +57,7 @@ Reply `200`:
 `unavailable` means ntfy could not be asked: retry later.
 
 ### `GET /devices/{id}/journal?after=<seq>&limit=200` (device token)
-Entries with `s > after`, ascending, at most `limit` (default and maximum 200), pushed or held, each sealed (section 4) with the current key.
+Entries with `s > after`, ascending, at most `limit` (default and maximum 200), pushed or held, each sealed (section 4) with the current key. Journal entries are never size-shortened (no `tr`), and held rows are sealed with `lv: "passive"`.
 ```
 { "entries": [ { "s": 1043, "e": "<event id>", "d": "push" | "hold", "st": "queued|sending|sent|failed|expired|superseded|held",
                  "k": "k1", "v": 1, "n": "<b64url>", "c": "<b64url>" } ],
