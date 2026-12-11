@@ -26,4 +26,4 @@ equals `BRAND_NAME`, which is how a rename is proven.
 ## CI
 
 - GitHub `ios.yml`: `core` (both gates, `swift test` for both packages), `app` (unsigned Release build, IPA with the extension, artifact `App-ipa`).
-- Forge `checks.yml`: both gates, plus `swift test` for InboxCore in a `swift:6.2` container (informative; see `docs/HANDOFF.md`).
+- Forge `checks.yml`: both gates, plus `swift test` for InboxCore in a `swift:6.2` container.
