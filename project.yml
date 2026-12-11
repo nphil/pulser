@@ -70,8 +70,12 @@ targets:
           - CFBundleURLName: $(APP_BUNDLE_ID)
             CFBundleURLSchemes:
               - $(URL_SCHEME)
+        # App Store Connect requires all four (iPad multitasking rule, error 90474) even for an iPhone-only target.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         PRODUCT_NAME: $(BRAND_NAME)
