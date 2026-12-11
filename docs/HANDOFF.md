@@ -8,7 +8,7 @@
 - First CI runs (see the latest GitHub and forge runs).
 
 ## Untested
-- Forge runner pulling `swift:6.2` (the forge Swift step is non-blocking until it is seen to work).
+- Forge `swift:6.2` step: image pulls; checkout is a plain clone (no Node in the image). Non-blocking until seen green.
 - Everything on a real phone (nothing runs there yet).
 
 ## Next
