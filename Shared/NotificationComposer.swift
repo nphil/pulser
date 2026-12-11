@@ -101,7 +101,7 @@ enum NotificationComposer {
         return content
     }
 
-    private static func rank(_ level: AlertLevel) -> Int {
+    private static func rank(_ level: AlertLevel) -> UInt {
         switch level {
         case .passive: UNNotificationInterruptionLevel.passive.rawValue
         case .active: UNNotificationInterruptionLevel.active.rawValue
