@@ -7,7 +7,7 @@
 - WP0.3 build half: probe app + extension, Beacon app icon (`tools/make_app_icon.py`), `.github/workflows/testflight.yml`.
 
 ## In flight
-- First TestFlight probe build (see the latest `testflight.yml` runs on `nphil/pulser`).
+- Build 104 (0.1.0) is uploaded and processed (VALID) in App Store Connect, uploaded 2026-12-11 with Nitin's go-ahead. Next: install it from TestFlight on his phone and run the push test.
 
 ## How to ship a TestFlight build (needs Nitin's go-ahead each time)
 `gh workflow run testflight.yml -R nphil/pulser -f ref=main -f upload=false` archives, exports and verifies the IPA
@@ -18,6 +18,10 @@ Build number = run number + 100; version = newest `vX.Y.Z` tag's patch + 1 (0.1.
 and `Avatars/probe.png`; the extension (any push with `mutable-content`) reads them, builds the communication-style alert
 and writes `Events/probe-<ms>.json`, which the app shows. Keychain queries leave the access group unset on purpose: the
 default is the first `keychain-access-groups` entry, the shared group.
+
+`gh workflow run asc-builds.yml -R nphil/pulser` lists the newest builds and their processing state (read-only; read the run log).
+The export step retries three times because Apple's profile requests time out now and then. A new orientation rule applies: all four
+`UISupportedInterfaceOrientations` are required even for an iPhone-only app (error 90474).
 
 ## Export compliance
 `ITSAppUsesNonExemptEncryption` is `false` in the app's Info.plist. Reasoning: the app only uses the system's HTTPS
