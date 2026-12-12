@@ -60,6 +60,13 @@ extension XCTestCase {
         }
     }
 
+    /// An assertion that says whether it held, so a screen's remaining steps can depend on it.
+    @discardableResult
+    func XCTAssertTrueReturning(_ condition: Bool, _ message: String) -> Bool {
+        XCTAssertTrue(condition, message)
+        return condition
+    }
+
     @MainActor
     func back(_ app: XCUIApplication) {
         let bar = app.navigationBars.firstMatch
@@ -92,7 +99,7 @@ extension XCTestCase {
         shot("01-inbox")
 
         // The message sheet and its file.
-        tap(labelled(app, "Plex is down"), "the Plex message")
+        tap(labelled(app, "Reply finished"), "the Cody message")
         if any(app, "message.sheet").waitForExistence(timeout: 10) { shot("02-message") }
         tap(app.buttons["message.done"], "Done")
 
@@ -123,14 +130,14 @@ extension XCTestCase {
         tab(app, "Search")
         shot("10-search-empty")
         let field = app.searchFields.firstMatch
-        let fallback = app.textFields.firstMatch
-        if field.waitForExistence(timeout: 10) || fallback.waitForExistence(timeout: 3) {
-            let target = field.exists ? field : fallback
-            target.tap()
-            target.typeText("Plex")
+        if XCTAssertTrueReturning(field.waitForExistence(timeout: 10), "The search field did not appear on the Search tab") {
+            field.tap()
+            field.typeText("Plex")
             shot("10-search")
-        } else {
-            XCTFail("The search field did not appear")
+            // The keyboard hides the tab bar; put it away and leave the search before the next tab.
+            if app.keyboards.buttons["Search"].exists { app.keyboards.buttons["Search"].tap() }
+            let close = app.buttons["Close"]
+            if !app.tabBars.buttons["Settings"].isHittable, close.exists { close.tap() }
         }
 
         // Settings and its pages.

@@ -51,7 +51,7 @@ final class ScreenshotTests: XCTestCase {
         let app = launchApp()
         guard any(app, "inbox.row").waitForExistence(timeout: 40) else { return XCTFail("No inbox") }
         snap("files-01-inbox-thumbnails")
-        tap(labelled(app, "Reply finished"), "the Cody message")
+        tap(labelled(app, "Plan draft"), "the Cody message")
         if any(app, "message.file").waitForExistence(timeout: 10) { snap("files-02-pdf") }
         XCTAssertTrue(app.buttons["file.open"].exists, "The PDF has no Open button")
         tap(app.buttons["message.done"], "Done")

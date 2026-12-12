@@ -20,6 +20,8 @@ final class AppModel {
     private(set) var hasMore = false
     private(set) var searchResults: [MessageRow]?
     private(set) var channels: [ChannelSummary] = []
+    /// The Channels screen's tiles and rows, split and built off the main thread; unchanged when the channels did not change.
+    private(set) var channelsLayout = ChannelsLayout(channels: [])
     private(set) var unread = 0
     /// Unread messages of high or urgent priority.
     private(set) var attention = 0
@@ -85,7 +87,7 @@ final class AppModel {
             storeProblem = "The message database could not be opened. Messages will not be kept after you close the app."
         }
         #if DEBUG
-        if Fixtures.isOn { Fixtures.seed(store: store, settings: &settings) }
+        if Fixtures.isPerf { Fixtures.seedPerf(store: store, settings: &settings) } else if Fixtures.isOn { Fixtures.seed(store: store, settings: &settings) }
         if AppEnvironment.isFake, UserDefaults.standard.bool(forKey: "fakeOffline") {
             link = .away
             lastLiveAt = Date().addingTimeInterval(-300)
@@ -218,8 +220,15 @@ final class AppModel {
         channelsTask = Task { [weak self] in
             do {
                 for try await value in store.observeChannels() {
-                    self?.channels = value
-                    self?.writeSnapshot()
+                    let layout = await Task.detached(priority: .userInitiated) {
+                        let layout = ChannelsLayout(channels: value)
+                        ImageCache.shared.prefetch(layout.prefetchRequests())
+                        return layout
+                    }.value
+                    guard let self else { return }
+                    if channels != value { channels = value }
+                    if channelsLayout != layout { channelsLayout = layout }
+                    writeSnapshot()
                 }
             } catch { self?.storeProblem = error.localizedDescription }
         }
@@ -260,7 +269,9 @@ final class AppModel {
         let mine = layoutGeneration
         let rows = rows, store = store, open = expandedBundles, now = InboxStore.now()
         let days = await Task.detached(priority: .userInitiated) {
-            InboxModels.days(rows: rows, store: store, open: open, bundling: true, now: now)
+            let days = InboxModels.days(rows: rows, store: store, open: open, bundling: true, now: now)
+            ImageCache.shared.prefetch(days.prefetchRequests())
+            return days
         }.value
         guard mine == layoutGeneration else { return }
         inboxDays = days
@@ -286,7 +297,7 @@ final class AppModel {
         }
         let store = store
         Task {
-            let found = (try? store.search(text)) ?? []
+            let found = await Task.detached(priority: .userInitiated) { (try? store.search(text)) ?? [] }.value
             if text == searchText.trimmingCharacters(in: .whitespacesAndNewlines) { searchResults = found }
         }
     }
@@ -561,6 +572,12 @@ final class AppModel {
     func attachmentFinished(messageId: Int64, path: String, result: DownloadResult) async {
         configureServices()
         await services?.attachments.finished(messageId: messageId, path: path, result: result)
+    }
+
+    /// How many downloaded files there are and their size, read off the main thread.
+    func downloadsUsage() async -> (count: Int, bytes: Int)? {
+        let store = store
+        return await Task.detached(priority: .utility) { try? store.downloadsUsage() }.value
     }
 
     func clearDownloads() {

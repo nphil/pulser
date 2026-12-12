@@ -134,7 +134,7 @@ struct InboxScreen: View {
             ],
             selection: $model.filter, identifier: "inbox.filter")
             .listRowBackground(Color.clear).listRowSeparator(.hidden)
-            .listRowInsets(rowInsets(top: Space.s1, bottom: Space.s3))
+            .listRowInsets(rowInsets(top: Space.s3, bottom: 2))
     }
 
     @ViewBuilder
@@ -151,7 +151,7 @@ struct InboxScreen: View {
             ForEach(model.inboxDays) { day in
                 SectionLabel(title: day.title)
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
-                    .listRowInsets(rowInsets(top: Space.s4, bottom: Space.s2))
+                    .listRowInsets(rowInsets(top: Space.s4, bottom: 0))
                 ForEach(day.items) { item in
                     row(item)
                 }

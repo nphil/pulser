@@ -94,7 +94,7 @@ struct AlertRulesSheet: View {
     }
 
     private func load() {
-        guard !loaded, let record = try? model.store.channel(id: id) else { return }
+        guard !loaded, let record = model.channels.first(where: { $0.id == id })?.channel else { return }
         loaded = true
         if let detected = ChannelAlertRules.detect(record.priorityRules) { rules = detected } else { custom = true }
         runActions = record.actionPolicy != "never"

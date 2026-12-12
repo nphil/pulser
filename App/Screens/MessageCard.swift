@@ -39,10 +39,10 @@ struct MessageCard: View, Equatable {
                     if let body = model.body {
                         Text(body).font(.subheadline).foregroundStyle(theme.ink2).lineLimit(3)
                     }
+                    if let file = model.file { FileStrip(file: file).padding(.top, Space.s3) }
+                    if !model.buttons.isEmpty { buttons.padding(.top, Space.s3) }
                 }
             }
-            if let file = model.file { FileStrip(file: file).padding(.top, Space.s3) }
-            if !model.buttons.isEmpty { buttons.padding(.top, Space.s3) }
             if let more = model.more { moreLine(more) }
         }
         .padding(Space.s3 + 2)

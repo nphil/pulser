@@ -4,8 +4,9 @@ import Foundation
 enum AppFiles {
     static var fakeRoot: URL { FileManager.default.temporaryDirectory.appendingPathComponent("fake-app", isDirectory: true) }
 
-    /// Application Support, or a fresh temporary folder for the UI tests.
-    static var root: URL {
+    /// Application Support, or a fresh temporary folder for the UI tests. Resolved and created once: list rows ask for file addresses
+    /// while they draw, and that must not touch the disk.
+    static let root: URL = {
         let base: URL
         if AppEnvironment.isFake {
             base = fakeRoot
@@ -17,7 +18,7 @@ enum AppFiles {
             at: base, withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
         return base
-    }
+    }()
 
     static var databaseURL: URL { root.appendingPathComponent("inbox.sqlite") }
 

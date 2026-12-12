@@ -74,6 +74,7 @@ enum AppEnvironment {
         SharedFiles.overrideRoot = root
         SettingsStore.clear()
         try? FileManager.default.removeItem(at: AppFiles.fakeRoot)
+        try? FileManager.default.createDirectory(at: AppFiles.fakeRoot, withIntermediateDirectories: true)
         #endif
     }
 

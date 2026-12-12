@@ -176,6 +176,7 @@ struct AppearancePage: View {
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var systemScheme
     @Environment(ThemeStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private let catalog = ThemeCatalog.bundled
 
@@ -190,8 +191,8 @@ struct AppearancePage: View {
                         .init(value: .dark, title: "Dark"),
                     ],
                     selection: Binding(get: { choice }, set: apply), identifier: "appearance.mode")
-                grid("Dark themes", mode: .dark)
-                grid("Light themes", mode: .light)
+                grid("Dark theme", mode: .dark)
+                grid("Light theme", mode: .light)
                 SectionLabel(title: "Look").padding(.top, Space.s2)
                 Toggle("Channel glow on cards", isOn: Binding(get: { store.channelGlow }, set: { store.setChannelGlow($0) }))
                     .padding(.horizontal, Space.s4)
@@ -221,8 +222,8 @@ struct AppearancePage: View {
 
     private func grid(_ title: String, mode: ThemeMode) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            SectionLabel(title: title).padding(.top, Space.s2)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: Size.gridMin), spacing: Space.s3, alignment: .top)], spacing: Space.s3) {
+            SectionLabel(title: title, trailing: "\(catalog.themes(for: mode).count)").padding(.top, Space.s2)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s3, alignment: .top), count: typeSize.isAccessibilitySize ? 2 : 3), spacing: Space.s3) {
                 ForEach(catalog.themes(for: mode)) { option in
                     ThemeTile(theme: option, isSelected: store.isSelected(option)) {
                         Haptics.selection()
@@ -268,7 +269,7 @@ struct DataPage: View {
                 if let usage { ValueRow(title: "Downloaded files", value: "\(usage.count) · \(SizeText.format(usage.bytes))") }
                 Button("Delete downloaded files", role: .destructive) {
                     model.clearDownloads()
-                    usage = (try? model.store.downloadsUsage())
+                    Task { usage = await model.downloadsUsage() }
                 }
             }
             .cardRow()
@@ -276,7 +277,7 @@ struct DataPage: View {
         .themedList(theme)
         .navigationTitle("Data")
         .navigationBarTitleDisplayMode(.inline)
-        .task { usage = try? model.store.downloadsUsage() }
+        .task { usage = await model.downloadsUsage() }
     }
 }
 

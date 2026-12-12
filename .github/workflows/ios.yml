@@ -147,6 +147,17 @@ jobs:
             || { echo "::error::The IPA has no NotificationService.appex."; exit 1; }
           echo "Display name '$NAME'. Executable: $(wc -c < "$APP/$EXE" | tr -d ' ') bytes. IPA: $(wc -c < App.ipa | tr -d ' ') bytes."
 
+      # ProMotion: without this key an iPhone caps every app at 60 Hz, whatever the code asks for.
+      - name: Check the app may run at 120 Hz
+        run: |
+          APP=$(ls -d build/DD/Build/Products/Release-iphoneos/*.app | head -1)
+          VALUE=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" 2>&1 || true)
+          echo "CADisableMinimumFrameDurationOnPhone in the built Info.plist: $VALUE"
+          if [ "$VALUE" != "true" ]; then
+            echo "::error::CADisableMinimumFrameDurationOnPhone is '$VALUE' in the built Info.plist; it must be true for 120 Hz."
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v7
         with:
           name: App-ipa
@@ -251,7 +262,7 @@ jobs:
           }
           # The accessibility run needs Increase Contrast on in the simulator, so it runs apart from the rest.
           # The 40-theme gallery is slow (one launch per theme): only on request, or with [gallery] in the commit message.
-          SKIP=(-skip-testing:UITests/AccessibilityScreenshotTests)
+          SKIP=(-skip-testing:UITests/AccessibilityScreenshotTests -skip-testing:UITests/ScrollPerformanceTests)
           if [ "$GALLERY_INPUT" != true ] && ! grep -qF '[gallery]' <<<"$COMMIT_MESSAGE"; then SKIP+=(-skip-testing:UITests/ThemeGalleryTests); fi
           run_tests UITests -only-testing:UITests "${SKIP[@]}"
           STATUS=$?
@@ -267,6 +278,37 @@ jobs:
               | sed -E 's#^(.+):([0-9]+):([0-9]+): error: (.*)$#::error file=\1,line=\2,col=\3::\4#'
           fi
           exit "$STATUS"
+
+      # Flings the inbox and the channel list with 500 fixture messages; Xcode prints "measured [..]" lines for the scroll
+      # deceleration and the hitches. Simulator numbers are indicative only; the phone check is D25 in docs/DEVICE-TEST.md.
+      - name: Scroll performance
+        env:
+          UDID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          mkdir -p perf
+          set +e
+          TEST_RUNNER_SCREENS_DIR="$PWD/perf" xcodebuild test-without-building \
+            -project App.xcodeproj \
+            -scheme App \
+            -destination "id=$UDID" \
+            -derivedDataPath build/DD-sim \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            -resultBundlePath build/Perf.xcresult \
+            -only-testing:UITests/ScrollPerformanceTests \
+            2>&1 | tee xcodebuild-perf.log | xcbeautify
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          echo "---- scroll numbers ----"
+          grep -E 'measured \[|average:' xcodebuild-perf.log | tee perf/measured.txt || true
+          for f in perf/scroll-*.txt; do echo "== $f"; cat "$f"; done || true
+          exit "$STATUS"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: scroll-perf
+          path: perf/
+          if-no-files-found: warn
 
       - uses: actions/upload-artifact@v7
         if: always()

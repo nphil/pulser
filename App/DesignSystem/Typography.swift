@@ -56,7 +56,7 @@ private struct TextRoleModifier: ViewModifier {
     func body(content: Content) -> some View {
         switch role {
         case .display:
-            manrope(content, cut: .medium, size: Manrope.size(34, as: .largeTitle, at: typeSize, cap: .accessibility3), tracking: -0.025)
+            manrope(content, cut: .semiBold, size: Manrope.size(34, as: .largeTitle, at: typeSize, cap: .accessibility3), tracking: -0.025)
         case .hero:
             manrope(content, cut: .semiBold, size: Manrope.size(28, as: .title1, at: typeSize, cap: .accessibility3), tracking: -0.02)
         case .title:
