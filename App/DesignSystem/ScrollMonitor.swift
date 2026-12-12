@@ -1,4 +1,5 @@
 import Foundation
+import os
 import QuartzCore
 import SwiftUI
 import UIKit
@@ -82,7 +83,8 @@ final class ScrollMonitor: NSObject {
 
     @objc private func fire(_ link: CADisplayLink) {
         let timestamp = link.timestamp
-        if lastTimestamp > 0 {
+        // A gap over a second is the phone being suspended, not a slow frame (HomeLabber PerfMonitor).
+        if lastTimestamp > 0, timestamp - lastTimestamp < 1 {
             if frames.count >= Self.capacity { frames.removeFirst(Self.capacity / 6) }
             frames.append(Frame(interval: timestamp - lastTimestamp, target: max(1 / Double(maximumHz), link.targetTimestamp - timestamp)))
         }
@@ -106,17 +108,58 @@ final class ScrollMonitor: NSObject {
     }
 }
 
-extension View {
-    /// Reports this scroll view moving and resting to `ScrollMonitor`.
-    func scrollTelemetry(_ surface: String) -> some View {
-        onScrollPhaseChange { _, phase in
-            ScrollMonitor.shared.moving(phase.isScrolling, surface: surface)
-        }
-        .onDisappear { ScrollMonitor.shared.moving(false, surface: surface) }
+/// Whether a list is moving right now. A plain value behind a lock, deliberately not observable: reading it never makes a view
+/// re-evaluate, and nothing re-renders when it flips. Deferred work (the minute ticker, background publishing) reads it and waits.
+final class ScrollFlag: @unchecked Sendable {
+    static let shared = ScrollFlag()
+    private let state = OSAllocatedUnfairLock(initialState: false)
+    private init() {}
+
+    var isScrolling: Bool {
+        get { state.withLock { $0 } }
+        set { state.withLock { $0 = newValue } }
     }
 }
 
-/// The one clock the inbox's relative times follow: it ticks once a minute, and only the small leaf views that show a time read it.
+/// The scroll offset in 4 pt steps, capped. Chrome that follows a scroll (a title fading in, a header shrinking) reads this, so it
+/// updates at most once per step and not at all past the cap, instead of on every frame of the scroll.
+struct ScrollStep: Equatable {
+    static let size: CGFloat = 4
+    let value: Int
+
+    init(offset: CGFloat, cap: CGFloat) {
+        value = Int((min(max(0, offset), cap) / Self.size).rounded(.down))
+    }
+
+    /// 0 at the top, 1 once `value` reaches `steps`.
+    func progress(over steps: Int) -> Double { min(1, Double(value) / Double(max(1, steps))) }
+}
+
+extension View {
+    /// Calls `change` with the scroll offset quantised to `ScrollStep`s, capped at `cap` points.
+    func scrollStep(cap: CGFloat, _ change: @escaping (ScrollStep) -> Void) -> some View {
+        onScrollGeometryChange(for: ScrollStep.self) { geometry in
+            ScrollStep(offset: geometry.contentOffset.y + geometry.contentInsets.top, cap: cap)
+        } action: { _, step in
+            change(step)
+        }
+    }
+
+    /// Reports this scroll view moving and resting to `ScrollMonitor` and the shared `ScrollFlag`.
+    func scrollTelemetry(_ surface: String) -> some View {
+        onScrollPhaseChange { _, phase in
+            ScrollFlag.shared.isScrolling = phase.isScrolling
+            ScrollMonitor.shared.moving(phase.isScrolling, surface: surface)
+        }
+        .onDisappear {
+            ScrollFlag.shared.isScrolling = false
+            ScrollMonitor.shared.moving(false, surface: surface)
+        }
+    }
+}
+
+/// The one clock the inbox's relative times follow (after Marquee's shared ticker): it ticks once a minute, waits for a moving list to
+/// settle, and only the small leaf views that show a time read it.
 @MainActor @Observable
 final class MinuteTicker {
     static let shared = MinuteTicker()
@@ -131,6 +174,8 @@ final class MinuteTicker {
             while !Task.isCancelled {
                 let wait = 60 - Int(Date().timeIntervalSince1970) % 60
                 try? await Task.sleep(for: .seconds(wait))
+                // Republishing re-evaluates every visible time; do it once the list has stopped, never mid-fling.
+                while ScrollFlag.shared.isScrolling { try? await Task.sleep(for: .milliseconds(250)) }
                 self?.now = Date()
             }
         }

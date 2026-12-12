@@ -457,7 +457,7 @@ offline (last good content + "as of 5 min ago" + Retry), error that stays on scr
 
 ### 6.5 Type, spacing, motion (ported from Marquee Mobile `App/DesignSystem/`)
 
-- Manrope for the large title and titles (Medium 34, SemiBold 24/28, tight tracking); SF for everything else through system text
+- Manrope for the large title and titles (SemiBold 34, SemiBold 24/28, tight tracking); SF for everything else through system text
   styles. Tabular numerals for counts and times. No hard-coded sizes or colours in views: tokens and theme roles only.
 - Space 4/8/12/16/20/24/32/40; screen inset 16; radii sheet 28, card 24, tile 20, row 18, control 14, pill.
 - Motion: press scale 0.97 in 90 ms; overlays in 220 ms / out 180 ms; one critically damped spring (260 ms) for everything that

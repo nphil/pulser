@@ -16,7 +16,7 @@ struct StatusChip: View {
         }
         .foregroundStyle(color)
         .padding(.horizontal, Space.s3)
-        .frame(minHeight: 30)
+        .frame(minHeight: 32)
         .background(fill, in: Capsule())
         .overlay { Capsule().strokeBorder(theme.hairline, lineWidth: 1) }
     }
@@ -138,7 +138,7 @@ struct SegmentedFilter<Value: Hashable>: View {
                 .accessibilityIdentifier("\(identifier).\(option.title.lowercased())")
             }
         }
-        .padding(4)
+        .padding(5)
         .wellSurface(radius: 22)
     }
 }

@@ -171,3 +171,79 @@ enum InboxModels {
             buttons: buttons, stacked: stacked, more: more, accessibility: parts.joined(separator: ", "))
     }
 }
+
+/// What the Channels screen draws, split into pinned tiles and list rows and built off the main thread. Equatable, so a tile or
+/// row whose model did not change is not redrawn, and a layout equal to the last one is not even published.
+struct ChannelsLayout: Equatable, Sendable {
+    struct Entry: Identifiable, Equatable, Sendable {
+        let id: Int64
+        let topic: String
+        let name: String
+        let icon: ChannelIcon
+        let hue: Int
+        let pinned: Bool
+        let unread: Int
+        let muted: Bool
+        let lastText: String?
+        let lastTime: Int?
+    }
+
+    let pinned: [Entry]
+    let others: [Entry]
+    /// "7 channels · 2 muted", the calm line under the title.
+    let summary: String
+
+    init(channels: [ChannelSummary]) {
+        let now = InboxStore.now()
+        var pinned: [Entry] = [], others: [Entry] = []
+        for summary in channels where summary.channel.subscribed {
+            let channel = summary.channel
+            let entry = Entry(
+                id: channel.id, topic: channel.topic, name: channel.displayName,
+                icon: ChannelIcon(raw: channel.icon, topic: channel.topic), hue: channel.hue, pinned: channel.pinned,
+                unread: summary.unread, muted: (channel.muteUntil ?? 0) > now,
+                lastText: summary.lastTitle ?? summary.lastBody, lastTime: summary.lastTime)
+            if channel.pinned { pinned.append(entry) } else { others.append(entry) }
+        }
+        self.pinned = pinned
+        self.others = others
+        let all = pinned + others, muted = all.count { $0.muted }
+        summary = all.isEmpty ? "" : "\(all.count) \(all.count == 1 ? "channel" : "channels")" + (muted > 0 ? " · \(muted) muted" : "")
+    }
+
+    var isEmpty: Bool { pinned.isEmpty && others.isEmpty }
+}
+
+// MARK: picture prefetch
+
+extension ChannelIcon {
+    /// The picture a tile of `size` points shows, as the decode request that fills the cache before the tile scrolls in.
+    func prefetchRequest(size: CGFloat) -> ImageCache.Request? {
+        pictureURL.map { ImageCache.Request(url: $0, maxPixel: Int(size * 3)) }
+    }
+}
+
+extension Sequence where Element == InboxDay {
+    /// The pictures of the first `limit` cards in reading order: channel pictures at tile size, thumbnails at card size.
+    func prefetchRequests(limit: Int = 24) -> [ImageCache.Request] {
+        var out: [ImageCache.Request] = []
+        var seen = 0
+        for day in self {
+            for case .card(let card) in day.items {
+                seen += 1
+                if seen > limit { return out }
+                if let request = card.icon.prefetchRequest(size: Size.tile) { out.append(request) }
+                if let file = card.file, file.kind.hasThumbnail, file.state == .ready, let path = file.path {
+                    out.append(.init(url: AppFiles.fileURL(path), maxPixel: 480, video: file.kind == .video))
+                }
+            }
+        }
+        return out
+    }
+}
+
+extension ChannelsLayout {
+    func prefetchRequests() -> [ImageCache.Request] {
+        (pinned + others).compactMap { $0.icon.prefetchRequest(size: Size.tile) }
+    }
+}

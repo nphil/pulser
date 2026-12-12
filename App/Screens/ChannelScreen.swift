@@ -21,13 +21,17 @@ struct ChannelScreen: View {
     @State private var confirmRemove = false
 
     private var summary: ChannelSummary? { model.channels.first { $0.id == id } }
+    /// The hero scrolls away over this many 4 pt steps; the bar's title takes over as it goes.
+    private static let titleStep = 40
+    @State private var chrome = ScrollStep(offset: 0, cap: 0)
 
     var body: some View {
         List {
             if let channel = summary?.channel {
                 hero(channel, unread: summary?.unread ?? 0)
+                    .opacity(1 - 0.6 * chrome.progress(over: Self.titleStep))
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 0, leading: Space.inset, bottom: Space.s2, trailing: Space.inset))
+                    .listRowInsets(EdgeInsets(top: 0, leading: Space.inset, bottom: Space.s5, trailing: Space.inset))
                 if let before = channel.historyIncompleteBefore {
                     NoticeBanner(
                         symbol: "clock.badge.exclamationmark", title: "Older messages may be missing",
@@ -47,7 +51,7 @@ struct ChannelScreen: View {
                     ForEach(days) { day in
                         SectionLabel(title: day.title, trailing: "\(day.count)")
                             .listRowBackground(Color.clear).listRowSeparator(.hidden)
-                            .listRowInsets(EdgeInsets(top: Space.s3, leading: Space.inset, bottom: Space.s2, trailing: Space.inset))
+                            .listRowInsets(EdgeInsets(top: Space.s3, leading: Space.inset, bottom: 0, trailing: Space.inset))
                         ForEach(day.items) { item in
                             if case .card(let card) = item {
                                 MessageCard(
@@ -88,7 +92,8 @@ struct ChannelScreen: View {
             }
         }
         .scrollTelemetry("Channel")
-        .navigationTitle(summary?.channel.displayName ?? "Channel")
+        .scrollStep(cap: CGFloat(Self.titleStep) * ScrollStep.size) { if $0 != chrome { chrome = $0 } }
+        .navigationTitle(chrome.value >= Self.titleStep ? (summary?.channel.displayName ?? "Channel") : "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
         .sheet(item: $message) { MessageSheet(model: model, id: $0.id).themedSheet() }

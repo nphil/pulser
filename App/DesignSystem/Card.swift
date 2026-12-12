@@ -26,7 +26,9 @@ struct CardSurface: ViewModifier {
             }
             .overlay {
                 shape.strokeBorder(
-                    LinearGradient(colors: [theme.rimTop, theme.rimMid, theme.rimLow], startPoint: UnitPoint(x: 0.2, y: 0), endPoint: UnitPoint(x: 0.8, y: 1)),
+                    LinearGradient(
+                        stops: [.init(color: theme.rimTop, location: 0), .init(color: theme.rimMid, location: 0.38), .init(color: theme.rimLow, location: 1)],
+                        startPoint: UnitPoint(x: 0.41, y: -0.24), endPoint: UnitPoint(x: 0.59, y: 1.24)),
                     lineWidth: 1)
             }
             .clipShape(shape)

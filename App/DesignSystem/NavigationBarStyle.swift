@@ -7,7 +7,7 @@ import UIKit
 enum NavigationBarStyle {
     static func apply(_ theme: Theme, typeSize: DynamicTypeSize, boldText: Bool) {
         let ink = theme.roles.ink.uiColor
-        let cut: Manrope = boldText ? Manrope.medium.bolder : .medium
+        let cut: Manrope = boldText ? Manrope.semiBold.bolder : .semiBold
         let size = Manrope.size(34, as: .largeTitle, at: typeSize, cap: .accessibility3)
         let largeFont = cut.uiFont(size: size)
         let large: [NSAttributedString.Key: Any] = [

@@ -32,13 +32,17 @@ struct CustomiseSheet: View {
                 VStack(alignment: .leading, spacing: Space.s2) {
                     preview
                     SectionLabel(title: "Name").padding(.top, Space.s3)
-                    TextField(topic, text: $name)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .padding(.horizontal, Space.s4)
-                        .frame(minHeight: 50)
-                        .wellSurface(radius: 16)
-                        .accessibilityIdentifier("customise.name")
+                    HStack(spacing: Space.s2) {
+                        TextField(topic, text: $name)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .accessibilityIdentifier("customise.name")
+                        Text(topic).font(.system(.footnote, design: .monospaced)).foregroundStyle(theme.ink3).lineLimit(1)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(.horizontal, Space.s4)
+                    .frame(minHeight: 50)
+                    .wellSurface(radius: 16)
                     SectionLabel(title: "Icon").padding(.top, Space.s3)
                     iconGrid
                     HStack(spacing: Space.s2) {
@@ -66,7 +70,7 @@ struct CustomiseSheet: View {
                     Toggle("Show this icon on alerts", isOn: $showOnAlerts)
                         .padding(.horizontal, Space.s4)
                         .frame(minHeight: Size.rowMin)
-                        .cardSurface()
+                        .wellSurface(radius: 16)
                         .accessibilityIdentifier("customise.alerts")
                 }
                 .padding(.horizontal, Space.inset)
@@ -122,7 +126,7 @@ struct CustomiseSheet: View {
             Image(uiImage: picture).resizable().scaledToFill().frame(width: Size.tile, height: Size.tile)
                 .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         } else {
-            IconTile(icon: icon, hue: hue)
+            IconTile(icon: icon, hue: hue, unreadDot: true)
         }
     }
 
@@ -136,10 +140,9 @@ struct CustomiseSheet: View {
                     picture = nil
                     emoji = ""
                 } label: {
-                    Image(systemName: symbol).font(.body)
-                        .foregroundStyle(on ? theme.tint(hue).colour : theme.ink2)
-                        .frame(maxWidth: .infinity).aspectRatio(1, contentMode: .fit)
-                        .background(on ? theme.tint(hue).tile : theme.controlFill, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    Color.clear.aspectRatio(1, contentMode: .fit)
+                        .overlay { Image(systemName: symbol).font(.body).foregroundStyle(on ? theme.tint(hue).colour : theme.ink2) }
+                        .background(on ? theme.tint(hue).tile : theme.well, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                         .overlay { if on { RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(theme.tint(hue).colour, lineWidth: 2) } }
                 }
                 .buttonStyle(.plain)
@@ -173,7 +176,7 @@ struct CustomiseSheet: View {
     // MARK: data
 
     private func load() {
-        guard !loaded, let record = try? model.store.channel(id: id) else { return }
+        guard !loaded, let record = model.channels.first(where: { $0.id == id })?.channel else { return }
         loaded = true
         topic = record.topic
         name = record.name ?? ""

@@ -18,8 +18,6 @@ enum Space {
 enum Size {
     static let target: CGFloat = 48
     static let rowMin: CGFloat = 56
-    /// Minimum theme-tile width in the adaptive grid: 3 columns at 390 pt, fewer as text grows.
-    static let gridMin: CGFloat = 104
     /// The icon tile of a card and of a list row, and of the channel page's header.
     static let tile: CGFloat = 40
     static let heroTile: CGFloat = 64

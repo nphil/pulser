@@ -15,7 +15,7 @@ How the app looks and how to keep it that way. The approved look is `docs/design
 
 ## Tokens (`App/DesignSystem/Tokens.swift`)
 - Spacing: 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40; screen inset 16; card radius 24; icon tile 40 (radius 12); hero tile 64 (radius 19); control radius 14; touch target 44.
-- Type: Manrope for the large title, hero name and display; SF text styles (Dynamic Type) for everything else. Card title callout semibold, body subheadline, meta 13.
+- Type: Manrope for the large title (SemiBold 600, 34/40, tracking -0.025 em, as in the mock), hero name and display; SF text styles (Dynamic Type) for everything else. Card title callout semibold, body subheadline, meta 13.
 - Motion: short springs and fades; no shimmer. Haptics: selection on choices, success on copy.
 
 ## Channels
@@ -33,12 +33,14 @@ How the app looks and how to keep it that way. The approved look is `docs/design
 - Add an accessibility identifier for anything a UI test must find; add the screen to `tour` in `UITests/Support.swift`.
 
 ## Performance rules (smooth scrolling)
-Each rule is copied from an app that already scrolls at 120 fps; the techniques are listed in `/data/home/tmp/pulser-smooth-scroll.md`.
-- `CADisableMinimumFrameDurationOnPhone` is on, so the phone may run 120 Hz (Marquee, HomeLabber).
-- Rows are `Equatable` pre-built models in lazy lists with stable ids; no store read in a list body (Marquee, Stashy).
-- One minute ticker for every time on screen; times and Markdown are prepared in the row model (Stashy).
-- Images are downsampled off the main thread, cached with a cost, read synchronously from the cache (HomeLabber GlyphCache).
-- Scroll state is a plain flag, not observed (Marquee ScrollChrome).
-- No blur or shadow inside scrolling content; the backdrop is static and cached.
-- ScrollMonitor (Settings > Diagnostics) reports p95, hitch % and severe frames.
-Not yet done: prefetching next rows, and the 500-message fling UI test with `XCTOSSignpostMetric.scrollDecelerationMetric`.
+Each rule is copied from an app that already scrolls at 120 fps. The sources are in `/data/home/tmp/pulser-smooth-scroll.md` (outside the repo); every rule below names the app and file it came from. All of them are in the code.
+- **120 Hz is unlocked.** `CADisableMinimumFrameDurationOnPhone: true` in `project.yml`; CI prints it from the built Info.plist and fails if it is not `true` (Marquee `project.yml`, Stashy `Info.plist`, HomeLabber `project.yml`).
+- **Rows are `Equatable`, pre-built, with stable ids.** `CardModel`, `InboxDay`, `ChannelsLayout.Entry` are built off the main thread by `AppModel` and applied only when they changed; `.equatable()` on every row; no store read inside a list body (Marquee, Stashy).
+- **Images: `ImageCache` (HomeLabber `GlyphCache`, Marquee `ImagePipeline`, Stashy `ImageCache`).** ImageIO downsample to the drawn pixel size on a background task; cost-limited `NSCache` (RAM/48, 128-256 MB); one task per key shared by every row that asks (in-flight dedupe); a synchronous cache read so a recycled row draws its picture in the first frame; `prefetch` of the next rows (2 workers, 48 max, background priority; Marquee `ArtPrefetcher`).
+- **Scroll state is a plain flag, not observed.** `ScrollFlag` (a lock around a Bool); nothing re-renders when it flips (Stashy `BrowseScrollCoordinator`, Marquee `ScrollChrome`). The minute ticker waits while it is set.
+- **Scroll-driven chrome is quantised.** `ScrollStep` moves in 4 pt steps and stops at its cap; the channel page's hero fade and title read it, never the raw offset (Marquee `ScrollChrome`).
+- **No blur, material or shadow inside scrolling content.** Cards are flat fills with a rim; the backdrop is a cached static image; glass is only the system bars (Marquee `docs/DESIGN.md`, HomeLabber README). The light theme therefore has no card shadow (PLAN D8).
+- **One relative-time ticker.** `MinuteTicker` republishes once a minute for every time on screen; times and Markdown are prepared in the row model (Stashy).
+- **Heavy work off the main thread.** Store observation (GRDB `values(in:)`), sync parsing (`SyncEngine` is an actor), search, the downloads size, and the channel list layout all run off main (HomeLabber README: hitches clustered around payload handling).
+- **ScrollMonitor** (Settings > Diagnostics, Marquee `ScrollMonitor`, HomeLabber `PerfMonitor`): a display link that runs only while a list moves, reports fps, p95/p99, hitch % and frames of 50 ms or more; gaps over a second are dropped (a suspended phone, not a slow frame). Pass mark on the phone: p95 <= 8.3 ms, no frame >= 50 ms, first fling <= 20 ms (`docs/DEVICE-TEST.md` D25).
+- **Measured in CI.** `UITests/ScrollPerformanceTests.swift` flings the Inbox and Channels with 500 fixture messages (`-perfFixtures YES`) and records `XCTOSSignpostMetric.scrollDecelerationMetric` and hitch time; the numbers are in the `scroll-perf` artifact. The simulator is indicative only.

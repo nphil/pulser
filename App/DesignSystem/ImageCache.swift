@@ -1,52 +1,92 @@
 import AVFoundation
 import ImageIO
+import os
 import UIKit
 
-/// Decoded images for thumbnails and channel pictures, ported from the GlyphCache idea: a memory cache with a synchronous hit
-/// for the cell that is drawing, one decode per image however many cells ask, and the decode itself (ImageIO, downsampled
-/// to the size it is shown at) off the main thread.
-@MainActor
-final class ImageCache {
+/// Decoded images for thumbnails and channel pictures, after HomeLabber's GlyphCache and Marquee's ImagePipeline:
+/// - a memory cache with a cost per image, read synchronously so a recycled row draws its picture on its first frame;
+/// - one decode per image however many rows ask (in-flight de-duplication);
+/// - the decode itself (ImageIO, downsampled to the size it is shown at) off the main thread, and the result stored by the
+///   decoding task, so it lands in the cache even when the row that asked has scrolled away;
+/// - a small prefetch queue (two workers, nearest first, background priority) for rows about to scroll in.
+/// Not tied to the main actor: the cache and the table of running decodes are lock-protected, so a prefetcher may call it from anywhere.
+final class ImageCache: @unchecked Sendable {
     static let shared = ImageCache()
 
+    /// One picture to have ready: the file, the longest side in pixels, and whether a video frame is wanted.
+    struct Request: Hashable, Sendable {
+        let url: URL
+        let maxPixel: Int
+        var video = false
+    }
+
+    private struct State {
+        var running: [String: Task<SendableImage?, Never>] = [:]
+        var prefetch: Task<Void, Never>?
+    }
+
     private let cache = NSCache<NSString, UIImage>()
-    private var inflight: [String: Task<SendableImage?, Never>] = [:]
+    private let state = OSAllocatedUnfairLock(initialState: State())
 
     private init() {
-        cache.countLimit = 200
-        cache.totalCostLimit = 64 * 1024 * 1024
+        // Stashy's rule: a share of RAM (1/48), kept between 128 and 256 MB.
+        let budget = min(256, max(128, Int(ProcessInfo.processInfo.physicalMemory / 48 / 1_048_576)))
+        cache.countLimit = 500
+        cache.totalCostLimit = budget * 1_048_576
     }
 
     static func key(_ url: URL, _ maxPixel: Int) -> String { "\(url.path)|\(maxPixel)" }
 
-    /// The image if it is already decoded.
+    /// The image if it is already decoded. Cheap and safe from any thread.
     func cached(_ url: URL, maxPixel: Int) -> UIImage? { cache.object(forKey: Self.key(url, maxPixel) as NSString) }
 
     /// Forget every size of a file that changed on disk.
     func evict(_ url: URL) {
-        for pixel in [64, 128, 256, 512, 1024] { cache.removeObject(forKey: Self.key(url, pixel) as NSString) }
+        for pixel in [64, 96, 120, 128, 192, 256, 480, 512, 1024] { cache.removeObject(forKey: Self.key(url, pixel) as NSString) }
     }
 
     func image(_ url: URL, maxPixel: Int, video: Bool = false) async -> UIImage? {
         if let hit = cached(url, maxPixel: maxPixel) { return hit }
         let key = Self.key(url, maxPixel)
-        let task: Task<SendableImage?, Never>
-        if let running = inflight[key] {
-            task = running
-        } else {
-            task = Task.detached(priority: .utility) {
+        let task: Task<SendableImage?, Never> = state.withLock { table in
+            if let running = table.running[key] { return running }
+            let created = Task.detached(priority: .utility) { [self] in
                 let decoded = video ? Self.videoFrame(url, maxPixel: maxPixel) : Self.downsample(url, maxPixel: maxPixel)
+                if let decoded {
+                    let pixels = decoded.size.width * decoded.size.height * decoded.scale * decoded.scale
+                    cache.setObject(decoded, forKey: key as NSString, cost: Int(pixels) * 4)
+                }
+                state.withLock { $0.running[key] = nil }
                 return decoded.map(SendableImage.init)
             }
-            inflight[key] = task
+            table.running[key] = created
+            return created
         }
-        let result = await task.value?.image
-        inflight[key] = nil
-        if let result {
-            let cost = Int(result.size.width * result.size.height * result.scale * result.scale * 4)
-            cache.setObject(result, forKey: key as NSString, cost: cost)
+        return await task.value?.image
+    }
+
+    /// Starts decoding `requests` (at most 48, in order) at background priority, two at a time. A newer call replaces the queue
+    /// of an older one.
+    func prefetch(_ requests: [Request]) {
+        let wanted = requests.filter { cached($0.url, maxPixel: $0.maxPixel) == nil }.prefix(48)
+        guard !wanted.isEmpty else { return }
+        let batch = Task.detached(priority: .background) { [self] in
+            await withTaskGroup(of: Void.self) { group in
+                var next = wanted.makeIterator()
+                func add() -> Bool {
+                    guard !Task.isCancelled, let request = next.next() else { return false }
+                    group.addTask { _ = await self.image(request.url, maxPixel: request.maxPixel, video: request.video) }
+                    return true
+                }
+                _ = add()
+                _ = add()
+                while await group.next() != nil { _ = add() }
+            }
         }
-        return result
+        state.withLock {
+            $0.prefetch?.cancel()
+            $0.prefetch = batch
+        }
     }
 
     nonisolated static func downsample(_ url: URL, maxPixel: Int) -> UIImage? {
