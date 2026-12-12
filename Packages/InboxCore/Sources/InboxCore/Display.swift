@@ -127,6 +127,7 @@ public struct ScrollSummary: Sendable, Equatable {
     }
 
     public var details: String {
-        String(format: "%@ · %.1f s · p95 %.1f ms · p99 %.1f ms · worst %.1f ms · hitches %.1f %% · severe %d", surface, seconds, p95, p99, worst, hitchPercent, severe)
+        let numbers = String(format: "%.1f s · p95 %.1f ms · p99 %.1f ms · worst %.1f ms · hitches %.1f %% · severe %d", seconds, p95, p99, worst, hitchPercent, severe)
+        return surface.isEmpty ? numbers : surface + " · " + numbers
     }
 }
