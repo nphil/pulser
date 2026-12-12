@@ -54,7 +54,7 @@ extension XCTestCase {
     @MainActor
     func reveal(_ app: XCUIApplication, _ element: XCUIElement) {
         var tries = 0
-        while !element.exists, tries < 8 {
+        while !(element.exists && element.isHittable), tries < 8 {
             app.swipeUp()
             tries += 1
         }
@@ -99,9 +99,11 @@ extension XCTestCase {
         shot("01-inbox")
 
         // The message sheet and its file.
+        reveal(app, labelled(app, "Reply finished"))
         tap(labelled(app, "Reply finished"), "the Cody message")
         if any(app, "message.sheet").waitForExistence(timeout: 10) { shot("02-message") }
         tap(app.buttons["message.done"], "Done")
+        for _ in 0..<8 where !any(app, "inbox.filter.important").isHittable { app.swipeDown() }
 
         tap(any(app, "inbox.filter.important"), "the Important filter")
         shot("03-inbox-important")

@@ -127,7 +127,6 @@ struct ChannelScreen: View {
                     StatusChip(text: rules.map { AlertRulesSheet.thresholdTitle($0.threshold) } ?? "Custom alerts", symbol: "bell")
                     if rules?.breaksThroughFocus == true { StatusChip(text: "Breaks through Focus", symbol: "clock") }
                 }
-                if unread > 0 { StatusChip(text: "\(unread) unread", symbol: "circle.fill") }
             }
             .padding(.top, Space.s3)
         }
