@@ -1,7 +1,7 @@
 # Mock check
 
 Measured comparison of the built screens with the approved mock, in both themes (Rosé Pine dark and Rosé Pine Dawn light).
-Source of the build side: CI screenshots, run 48918222278 (artifact `screens`). The mock side is the approved mock rendered at 3x.
+Source of the build side: CI screenshots, run 48922354872 (artifact `screens`). The mock side is the approved mock rendered at 3x.
 Both are read by the same script, `tools/mock/measure.py` (Pillow, CIEDE2000): colours are sampled as hex, lengths are measured in points
 (screenshot pixels / 3). Tolerance: colour ΔE <= 3, length +-2 pt. Re-run: `python3 tools/mock/measure.py check <screens dir> <mock dir> docs/design/mock-check.md --sides docs/design/mock-check`
 (`render-mock` makes the mock images; `selftest` checks the detectors against the mock's own layout numbers).
@@ -37,12 +37,12 @@ Only relative geometry is compared: the mock frame is 390 x 844 pt, the test pho
 | screen | theme | Match | Differs / not found |
 |---|---|---|---|
 | Inbox | rose-pine | 27 | 3 |
-| Channels | rose-pine | 19 | 2 |
+| Channels | rose-pine | 19 | 1 |
 | One channel | rose-pine | 22 | 4 |
 | Customise | rose-pine | 7 | 5 |
 | Appearance | rose-pine | 4 | 2 |
 | Inbox | rose-pine-dawn | 29 | 1 |
-| Channels | rose-pine-dawn | 18 | 3 |
+| Channels | rose-pine-dawn | 18 | 2 |
 | One channel | rose-pine-dawn | 24 | 2 |
 | Customise | rose-pine-dawn | 8 | 4 |
 | Appearance | rose-pine-dawn | 3 | 3 |
@@ -99,7 +99,6 @@ Only relative geometry is compared: the mock frame is 390 x 844 pt, the test pho
 | pinned tile fill | #1C1928 | #1D1929 | ΔE 0.6 | Match |
 | pinned tile unread wash | #3C2739 | #392A3B | ΔE 2.8 | Match |
 | pinned tile rim (top) | #8B7298 | #786C90 | ΔE 5.4 | Differs |
-| tile top to section label gap | - | - | - | not found |
 | group row height (mean) | 62.0 pt | 63.4 pt | +1.4 pt | Match |
 | group card radius | 23.5 pt | 23.5 pt | +0.0 pt | Match |
 | group first row height | 63.0 pt | 64.7 pt | +1.7 pt | Match |
@@ -219,7 +218,6 @@ Only relative geometry is compared: the mock frame is 390 x 844 pt, the test pho
 | pinned tile fill | #F7F4F2 | #FCF9F7 | ΔE 1.1 | Match |
 | pinned tile unread wash | #F2E8E9 | #ECDDDF | ΔE 3.2 | Differs |
 | pinned tile rim (top) | #FFFEFE | #FEFEFE | ΔE 0.5 | Match |
-| tile top to section label gap | - | - | - | not found |
 | group row height (mean) | 62.2 pt | 63.1 pt | +0.9 pt | Match |
 | group card radius | 23.5 pt | 22.0 pt | -1.5 pt | Match |
 | group first row height | 63.0 pt | 64.0 pt | +1.0 pt | Match |
@@ -297,7 +295,8 @@ Only relative geometry is compared: the mock frame is 390 x 844 pt, the test pho
 ## What the numbers miss (looked at every pair)
 
 - Build rims on read cards read a little brighter along the left edge than the mock's, which fades out by the first third of the card. Not fixed.
+- Channel tiles (BeastNAS, Media) are more saturated in the build than the mock's muted tiles; the tint comes from the theme's channel colours and passes the legibility gate. Not changed.
 - Customise swatch colours differ in tone from the mock's 8 muted ones (the build derives 12 from the theme so each stays readable).
-- Toolbar glyphs were accent-coloured in the screenshots of run 48918222278; the mock uses ink. Fixed afterwards (ink), checked in the next run.
-- Chosen segment of the filter control was darker than its track in dark themes; the mock has a light veil. Fixed afterwards (`Theme.segmentRaised`).
+- Toolbar glyphs were accent-coloured before this round; the mock uses ink. Fixed (ink) and confirmed in these screenshots.
+- Chosen segment of the filter control was darker than its track in dark themes; the mock has a light veil. Fixed (`Theme.segmentRaised`) and confirmed in these screenshots.
 - Fixed in this round, visible in the images: channel page "N unread" chip removed (mock has two chips), card body text spacing, icon grid shows the channel's own icon first with a ring, theme tiles redrawn like the mock (canvas, glass card, two bars, accent ring and corner dot).
