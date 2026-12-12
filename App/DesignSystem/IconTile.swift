@@ -71,7 +71,7 @@ struct IconTile: View, Equatable {
         case .emoji(let text):
             Text(text).font(.system(size: size * 0.5))
         case .picture:
-            PictureView(url: icon.pictureURL, maxPixel: Int(size * 3))
+            PictureView(request: icon.pictureURL.map { ImageCache.Request(url: $0, maxPixel: Int(size * 3)) })
                 .id(icon)
                 .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
@@ -82,32 +82,34 @@ struct IconTile: View, Equatable {
     }
 }
 
-/// A file image decoded off the main thread, from the cache when it is there.
+/// A file image decoded off the main thread, from the cache when it is there. `placeholder` is drawn until the picture arrives, so
+/// the space never changes.
 struct PictureView: View {
-    let url: URL?
-    let maxPixel: Int
-    var video = false
+    let request: ImageCache.Request?
     var fill = true
+    var placeholder = false
 
+    @Environment(\.theme) private var theme
     @State private var image: UIImage?
 
-    init(url: URL?, maxPixel: Int, video: Bool = false, fill: Bool = true) {
-        self.url = url
-        self.maxPixel = maxPixel
-        self.video = video
+    init(request: ImageCache.Request?, fill: Bool = true, placeholder: Bool = false) {
+        self.request = request
         self.fill = fill
-        _image = State(initialValue: url.flatMap { ImageCache.shared.cached($0, maxPixel: maxPixel) })
+        self.placeholder = placeholder
+        _image = State(initialValue: request.flatMap { ImageCache.shared.cached($0) })
     }
 
     var body: some View {
         ZStack {
             if let image {
                 Image(uiImage: image).resizable().aspectRatio(contentMode: fill ? .fill : .fit)
+            } else if placeholder {
+                RoundedRectangle(cornerRadius: request?.radius ?? 0, style: .continuous).fill(theme.well)
             }
         }
-        .task(id: url) {
-            guard let url else { return }
-            if image == nil { image = await ImageCache.shared.image(url, maxPixel: maxPixel, video: video) }
+        .task(id: request) {
+            guard let request else { return }
+            if image == nil { image = await ImageCache.shared.image(request) }
         }
     }
 }

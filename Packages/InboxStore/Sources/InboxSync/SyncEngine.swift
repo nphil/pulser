@@ -285,7 +285,7 @@ public actor SyncEngine {
     @discardableResult
     func ingest(_ events: [InboxEvent]) async throws -> ApplyResult {
         guard !events.isEmpty else { return ApplyResult() }
-        let result = try store.apply(events, origin: options.ntfyOrigin, now: clock())
+        let result = try store.apply(events, origin: options.ntfyOrigin, now: clock(), historyIsRead: true)
         for o in result.outcomes where o.via == .journal {
             guard let s = o.seq, o.action != .ignore(.duplicate) else { continue }
             if let text = Self.json(ReceiptFile(s: s, e: o.eventId, at: clock(), via: "journal")) {

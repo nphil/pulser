@@ -18,6 +18,12 @@ final class ImageCache: @unchecked Sendable {
         let url: URL
         let maxPixel: Int
         var video = false
+        /// A picture that is cropped to fill this size (points) and has its corners rounded, ready to draw with no clip or resample
+        /// on the main thread (a card thumbnail). `maxPixel` is then the frame's longest side in pixels.
+        var frame: CGSize?
+        var radius: CGFloat = 0
+
+        var key: String { "\(url.path)|\(maxPixel)" + (frame.map { "|\(Int($0.width))x\(Int($0.height))r\(Int(radius))" } ?? "") }
     }
 
     private struct State {
@@ -35,23 +41,25 @@ final class ImageCache: @unchecked Sendable {
         cache.totalCostLimit = budget * 1_048_576
     }
 
-    static func key(_ url: URL, _ maxPixel: Int) -> String { "\(url.path)|\(maxPixel)" }
-
     /// The image if it is already decoded. Cheap and safe from any thread.
-    func cached(_ url: URL, maxPixel: Int) -> UIImage? { cache.object(forKey: Self.key(url, maxPixel) as NSString) }
+    func cached(_ request: Request) -> UIImage? { cache.object(forKey: request.key as NSString) }
 
     /// Forget every size of a file that changed on disk.
     func evict(_ url: URL) {
-        for pixel in [64, 96, 120, 128, 192, 256, 480, 512, 1024] { cache.removeObject(forKey: Self.key(url, pixel) as NSString) }
+        for pixel in [64, 96, 120, 128, 192, 256, 480, 512, 1024] { cache.removeObject(forKey: Request(url: url, maxPixel: pixel).key as NSString) }
     }
 
-    func image(_ url: URL, maxPixel: Int, video: Bool = false) async -> UIImage? {
-        if let hit = cached(url, maxPixel: maxPixel) { return hit }
-        let key = Self.key(url, maxPixel)
+    func image(_ request: Request) async -> UIImage? {
+        if let hit = cached(request) { return hit }
+        let key = request.key
         let task: Task<SendableImage?, Never> = state.withLock { table in
             if let running = table.running[key] { return running }
             let created = Task.detached(priority: .utility) { [self] in
-                let decoded = video ? Self.videoFrame(url, maxPixel: maxPixel) : Self.downsample(url, maxPixel: maxPixel)
+                // A framed picture is cropped, so its source is read at twice the frame's longest side: a tall picture still fills the width.
+                let sourcePixel = request.frame == nil ? request.maxPixel : request.maxPixel * 2
+                var decoded = request.video
+                    ? Self.videoFrame(request.url, maxPixel: sourcePixel) : Self.downsample(request.url, maxPixel: sourcePixel)
+                if let frame = request.frame, let source = decoded { decoded = Self.fillRounded(source, frame: frame, radius: request.radius) }
                 if let decoded {
                     let pixels = decoded.size.width * decoded.size.height * decoded.scale * decoded.scale
                     cache.setObject(decoded, forKey: key as NSString, cost: Int(pixels) * 4)
@@ -68,14 +76,14 @@ final class ImageCache: @unchecked Sendable {
     /// Starts decoding `requests` (at most 48, in order) at background priority, two at a time. A newer call replaces the queue
     /// of an older one.
     func prefetch(_ requests: [Request]) {
-        let wanted = requests.filter { cached($0.url, maxPixel: $0.maxPixel) == nil }.prefix(48)
+        let wanted = requests.filter { cached($0) == nil }.prefix(60)
         guard !wanted.isEmpty else { return }
         let batch = Task.detached(priority: .background) { [self] in
             await withTaskGroup(of: Void.self) { group in
                 var next = wanted.makeIterator()
                 func add() -> Bool {
                     guard !Task.isCancelled, let request = next.next() else { return false }
-                    group.addTask { _ = await self.image(request.url, maxPixel: request.maxPixel, video: request.video) }
+                    group.addTask { _ = await self.image(request) }
                     return true
                 }
                 _ = add()
@@ -100,6 +108,19 @@ final class ImageCache: @unchecked Sendable {
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, thumb as CFDictionary) else { return nil }
         return UIImage(cgImage: image)
+    }
+
+    /// `source` cropped to fill `frame` (points, 3x) with rounded corners: what the card draws as it is.
+    nonisolated static func fillRounded(_ source: UIImage, frame: CGSize, radius: CGFloat) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        let fit = max(frame.width / source.size.width, frame.height / source.size.height)
+        let w = source.size.width * fit, h = source.size.height * fit
+        return UIGraphicsImageRenderer(size: frame, format: format).image { _ in
+            UIBezierPath(roundedRect: CGRect(origin: .zero, size: frame), cornerRadius: radius).addClip()
+            source.draw(in: CGRect(x: (frame.width - w) / 2, y: (frame.height - h) / 2, width: w, height: h))
+        }
     }
 
     nonisolated static func videoFrame(_ url: URL, maxPixel: Int) -> UIImage? {

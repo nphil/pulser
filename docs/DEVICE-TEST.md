@@ -58,3 +58,27 @@ Gate G1 (urgent alerts break through Focus): **met**, with the Focus setting abo
 | D24 | Live ntfy stream stays up 30 minutes idle, then a message | arrives within seconds without reopening | untested |
 
 | D25 | Settings > Diagnostics > Measure scrolling on the phone, in Inbox and Channels with a long list | p95 <= 8.3 ms (120 Hz frame is 8.33 ms), no frame >= 50 ms, the first fling after opening a screen has no frame over 20 ms. CI runs a simulator version (`UITests/ScrollPerformanceTests`, 500 fixture messages; indicative only), the phone is the judge | untested |
+
+## Build 106 on Nitin's iPhone, 2026-12-12 (about 00:00)
+
+| # | Check | Result |
+|---|---|---|
+| B1 | Catch-up of 7 days on 6 channels | **Pass** |
+| B2 | Picture and text-file attachments arrive and show | **Pass** |
+| B3 | Theme switch | **Pass** |
+| B4 | D25 scrolling: 116-120 fps, p95 8.3 ms, severe frames 0, hitches 0-2.3 %, worst frames 28.4 and 28.8 ms | **Pass** except the clause "first fling <= 20 ms": two flings had one frame of about 29 ms (thumbnail decoding and masking on the main thread). Fixed in polish round 1 (below); to re-measure |
+| B5 | Urgent breaks through Sleep focus, normal stays quiet (Sleep: Apps none, People Isabel only, Time Sensitive on) | **Pass** |
+
+Polish round 1 (build after 106), to check on the phone:
+
+| # | Check | Pass criterion | Result |
+|---|---|---|---|
+| P1 | Pair or add a channel that has history | the history is read (no unread dot, no count); only messages that arrive afterwards are unread | untested |
+| P2 | Channels with no custom name | known topics show their friendly name and symbol (Media, Home, Backups ...); the alert shows the same name and picture | untested |
+| P3 | Message with `**bold**` or a leading "..." | the card and the sheet show bold text, no asterisks, no leading dots | untested |
+| P4 | Tap a picture in the message sheet | full screen on black; pinch and double-tap zoom; swipe down closes; Share at the top | untested |
+| P5 | Message sheet | one Share (for the file), Copy for text; opens tall; no "You received a file" line next to a file | untested |
+| P6 | Settings > Appearance | each tile shows that theme's backdrop, card, text and three colour swatches | untested |
+| P7 | D25 again with Inbox pictures | first fling has no frame over 20 ms | untested |
+| P8 | Settings > Diagnostics > Measure scrolling | each run reads like "Smooth - 120 fps - 0 stutters" with its numbers underneath | untested |
+

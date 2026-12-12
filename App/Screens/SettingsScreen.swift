@@ -292,12 +292,16 @@ struct DiagnosticsPage: View {
             Section("Scrolling") {
                 Toggle("Measure scrolling", isOn: Binding(get: { scroll.enabled }, set: { scroll.enabled = $0 }))
                     .accessibilityIdentifier("diag.scroll")
-                if scroll.lines.isEmpty {
+                if scroll.runs.isEmpty {
                     Text(scroll.enabled ? "Scroll a list, then come back." : "Turn on, scroll a list, come back.")
                         .font(.footnote).foregroundStyle(theme.ink2)
                 } else {
-                    ForEach(Array(scroll.lines.enumerated().reversed()), id: \.offset) { _, line in
-                        Text(line).font(.system(.caption2, design: .monospaced)).foregroundStyle(theme.ink2)
+                    ForEach(Array(scroll.runs.enumerated().reversed()), id: \.offset) { _, run in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(run.headline).font(.subheadline.weight(.semibold)).foregroundStyle(theme.ink)
+                            Text(run.details).font(.caption).foregroundStyle(theme.ink2)
+                        }
+                        .padding(.vertical, 2)
                     }
                     Button("Clear") { scroll.clear() }
                 }

@@ -1,4 +1,5 @@
 import GRDB
+import InboxCore
 
 /// Schema of PLAN 5.3. Migrations only ever add: a released migration is never edited.
 enum Schema {
@@ -116,6 +117,19 @@ enum Schema {
                 t.tokenizer = .unicode61()
                 t.column("title")
                 t.column("body")
+            }
+        }
+
+        // Channels nobody customised (no name, the bell, the hash hue) take the friendly default for their topic.
+        migrator.registerMigration("v2-channel-defaults") { db in
+            let rows = try Row.fetchAll(db, sql: "SELECT id, topic, hue FROM channel WHERE name IS NULL AND icon = 'symbol:bell.fill'")
+            for row in rows {
+                let topic: String = row["topic"], hue: Int = row["hue"], id: Int64 = row["id"]
+                guard hue == Hue.index(forTopic: topic) else { continue }
+                let tagText = try String.fetchOne(
+                    db, sql: "SELECT tags FROM message WHERE channelId = ? AND tags IS NOT NULL ORDER BY time DESC LIMIT 1", arguments: [id])
+                let look = ChannelDefaults.look(topic: topic, tags: tagText.map { $0.split(separator: ",").map(String.init) } ?? [])
+                try db.execute(sql: "UPDATE channel SET icon = ?, hue = ? WHERE id = ?", arguments: ["symbol:" + look.symbol, look.hue, id])
             }
         }
 

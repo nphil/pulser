@@ -30,7 +30,10 @@ struct CardModel: Identifiable, Equatable, Sendable {
     let icon: ChannelIcon
     let hue: Int
     let title: String?
-    let body: String?
+    /// The body with Markdown applied, whitespace collapsed (a preview).
+    let body: AttributedString?
+    /// The same text without marks, for copying and for the spoken label.
+    let plainBody: String?
     let time: Int
     let read: Bool
     let badge: PriorityBadge?
@@ -129,6 +132,11 @@ enum InboxModels {
         }
     }
 
+    /// Inline Markdown (bold, italics, code, links) of one line; the plain text when it does not parse.
+    nonisolated static func inline(_ text: String) -> AttributedString {
+        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnly))) ?? AttributedString(text)
+    }
+
     nonisolated static func title(_ label: DayLabel) -> String {
         switch label {
         case .today: "Today"
@@ -154,11 +162,13 @@ enum InboxModels {
                 name: $0.displayName, kind: $0.kind, state: $0.state, size: ($0.bytes ?? $0.size).map(SizeText.format), path: $0.path,
                 error: $0.error)
         }
-        let heading = row.title.flatMap { $0.isEmpty ? nil : $0 } ?? row.body?.split(separator: "\n").first.map(String.init) ?? ""
+        let shownBody = MessageText.body(row.body, hasFile: row.attachment != nil)
+        let plain = shownBody.map(MessageText.plainPreview).flatMap { $0.isEmpty ? nil : $0 }
+        let heading = row.title.flatMap { $0.isEmpty ? nil : $0 } ?? plain ?? ""
         var parts = [row.channelName]
         if let badge { parts.append(badge.label.lowercased()) }
         parts.append(heading)
-        if row.title.map({ !$0.isEmpty }) == true, let text = row.body, !text.isEmpty { parts.append(text) }
+        if row.title.map({ !$0.isEmpty }) == true, let plain { parts.append(plain) }
         parts.append(RelativeText.string(time: row.time, now: now))
         if !row.read { parts.append("unread") }
         if !buttons.isEmpty { parts.append(buttons.count == 1 ? "1 action" : "\(buttons.count) actions") }
@@ -167,7 +177,7 @@ enum InboxModels {
         return CardModel(
             id: row.id, channelId: row.channelId, topic: row.topic, channelName: row.channelName,
             icon: ChannelIcon(raw: row.channelIcon, topic: row.topic), hue: row.hue, title: row.title.flatMap { $0.isEmpty ? nil : $0 },
-            body: row.body.flatMap { $0.isEmpty ? nil : $0 }, time: row.time, read: row.read, badge: badge, file: file,
+            body: shownBody.map(MessageText.preview).flatMap { $0.isEmpty ? nil : $0 }.map(Self.inline), plainBody: plain, time: row.time, read: row.read, badge: badge, file: file,
             buttons: buttons, stacked: stacked, more: more, accessibility: parts.joined(separator: ", "))
     }
 }
@@ -202,7 +212,7 @@ struct ChannelsLayout: Equatable, Sendable {
                 id: channel.id, topic: channel.topic, name: channel.displayName,
                 icon: ChannelIcon(raw: channel.icon, topic: channel.topic), hue: channel.hue, pinned: channel.pinned,
                 unread: summary.unread, muted: (channel.muteUntil ?? 0) > now,
-                lastText: summary.lastTitle ?? summary.lastBody, lastTime: summary.lastTime)
+                lastText: Self.lastText(summary), lastTime: summary.lastTime)
             if channel.pinned { pinned.append(entry) } else { others.append(entry) }
         }
         self.pinned = pinned
@@ -212,6 +222,14 @@ struct ChannelsLayout: Equatable, Sendable {
     }
 
     var isEmpty: Bool { pinned.isEmpty && others.isEmpty }
+
+    /// A last-message line without Markdown marks; ntfy's automatic "You received a file" line shows just the file name.
+    private static func lastText(_ summary: ChannelSummary) -> String? {
+        if let title = summary.lastTitle, !title.isEmpty { return MessageText.plainPreview(title) }
+        guard let body = summary.lastBody else { return nil }
+        let text = MessageText.autoFileName(body) ?? MessageText.plainPreview(body)
+        return text.isEmpty ? nil : text
+    }
 }
 
 // MARK: picture prefetch
@@ -225,7 +243,7 @@ extension ChannelIcon {
 
 extension Sequence where Element == InboxDay {
     /// The pictures of the first `limit` cards in reading order: channel pictures at tile size, thumbnails at card size.
-    func prefetchRequests(limit: Int = 24) -> [ImageCache.Request] {
+    func prefetchRequests(limit: Int = 60) -> [ImageCache.Request] {
         var out: [ImageCache.Request] = []
         var seen = 0
         for day in self {
@@ -234,7 +252,7 @@ extension Sequence where Element == InboxDay {
                 if seen > limit { return out }
                 if let request = card.icon.prefetchRequest(size: Size.tile) { out.append(request) }
                 if let file = card.file, file.kind.hasThumbnail, file.state == .ready, let path = file.path {
-                    out.append(.init(url: AppFiles.fileURL(path), maxPixel: 480, video: file.kind == .video))
+                    out.append(.cardThumb(url: AppFiles.fileURL(path), video: file.kind == .video))
                 }
             }
         }
@@ -245,5 +263,23 @@ extension Sequence where Element == InboxDay {
 extension ChannelsLayout {
     func prefetchRequests() -> [ImageCache.Request] {
         (pinned + others).compactMap { $0.icon.prefetchRequest(size: Size.tile) }
+    }
+}
+
+/// The width a card's thumbnail is drawn at, set once at launch from the screen (the card's width less its inset, padding and tile).
+enum ThumbMetrics {
+    nonisolated(unsafe) static var width: CGFloat = 281
+
+    @MainActor static func configure(screenWidth: CGFloat) {
+        width = max(160, (screenWidth - 2 * Space.inset - 2 * (Space.s3 + 2) - Size.tile - Space.s3).rounded())
+    }
+}
+
+extension ImageCache.Request {
+    /// A card's thumbnail: cropped to fill the card's picture slot, corners rounded, decoded off the main thread.
+    nonisolated static func cardThumb(url: URL, video: Bool) -> ImageCache.Request {
+        ImageCache.Request(
+            url: url, maxPixel: Int(ThumbMetrics.width * 3), video: video, frame: CGSize(width: ThumbMetrics.width, height: Size.thumb),
+            radius: Radius.control)
     }
 }

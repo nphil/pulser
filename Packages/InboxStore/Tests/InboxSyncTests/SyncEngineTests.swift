@@ -68,9 +68,23 @@ import InboxStore
         await rig.engine.stop()
     }
 
+    @Test func historyAtFirstSyncIsReadAndOnlyNewMessagesAreUnread() async throws {
+        let rig = try Rig()
+        try rig.store.setSubscribed(origin: ntfyOrigin, topics: ["a"], now: now)
+        rig.relay.s.with { $0.entries = [sealedEntry(seq: 1, id: "j1", topic: "a", time: now - 300), sealedEntry(seq: 2, id: "j2", topic: "a", time: now - 10)] }
+        rig.ntfy.s.with { $0.history = [nev("old-a", "a", now - 5000)] }
+        await rig.engine.start()
+        try await waitUntil("live") { await rig.engine.state == .live }
+        #expect(try rig.ids() == ["j1", "j2", "old-a"])
+        #expect(try rig.store.unreadCount() == 1)
+        rig.ntfy.publish(nev("live1", "a", now + 1))
+        try await waitUntil("live event") { try rig.store.unreadCount() == 2 }
+        await rig.engine.stop()
+    }
+
     @Test func updateDeleteAndClearFollowTheStream() async throws {
         let rig = try Rig()
-        try rig.store.setSubscribed(origin: ntfyOrigin, topics: ["a"])
+        try rig.store.setSubscribed(origin: ntfyOrigin, topics: ["a"], now: now - 1000)
         await rig.engine.start()
         try await waitUntil { await rig.engine.state == .live }
         rig.ntfy.publish(nev("e1", "a", now + 1, seqId: "job", title: "one"))

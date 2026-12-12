@@ -117,7 +117,7 @@ struct ChannelScreen: View {
         VStack(spacing: 0) {
             IconTile(icon: ChannelIcon(raw: channel.icon, topic: channel.topic), hue: channel.hue, size: Size.heroTile, radius: Radius.heroTile)
             Text(channel.displayName).textRole(.hero).foregroundStyle(theme.ink).padding(.top, Space.s3).multilineTextAlignment(.center)
-            Text(address(channel)).font(.system(.footnote, design: .monospaced).weight(.medium)).foregroundStyle(theme.ink2)
+            Text(address(channel)).font(.caption).foregroundStyle(theme.ink2)
                 .padding(.top, 2).multilineTextAlignment(.center)
             ChipFlow {
                 if let until = channel.muteUntil, until > InboxStore.now() {

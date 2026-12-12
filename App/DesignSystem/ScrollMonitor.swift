@@ -1,5 +1,6 @@
 import Foundation
 import os
+import InboxCore
 import QuartzCore
 import SwiftUI
 import UIKit
@@ -14,16 +15,16 @@ final class ScrollLog {
         didSet { UserDefaults.standard.set(enabled, forKey: Self.key) }
     }
     /// Newest last, at most 20.
-    private(set) var lines: [String] = []
+    private(set) var runs: [ScrollSummary] = []
 
     private init() { enabled = UserDefaults.standard.bool(forKey: Self.key) }
 
-    func add(_ line: String) {
-        lines.append(line)
-        if lines.count > 20 { lines.removeFirst(lines.count - 20) }
+    func add(_ run: ScrollSummary) {
+        runs.append(run)
+        if runs.count > 20 { runs.removeFirst(runs.count - 20) }
     }
 
-    func clear() { lines.removeAll() }
+    func clear() { runs.removeAll() }
 }
 
 /// How evenly a page draws while it scrolls, from a CADisplayLink asking for the screen's top rate (120 Hz on ProMotion), so a
@@ -100,11 +101,10 @@ final class ScrollMonitor: NSObject {
         let hitches = frames.count { $0.interval > max($0.target, slot) * 1.5 }
         let severe = frames.count { $0.interval >= 0.05 }
         func percentile(_ fraction: Double) -> Double { ordered[min(ordered.count - 1, Int((Double(ordered.count - 1) * fraction).rounded()))] * 1000 }
-        let line = String(
-            format: "%@  %.1f s  %.0f fps  p95 %.1f ms  p99 %.1f ms  max %.1f ms  hitches %.1f%%  severe %d",
-            surface, seconds, Double(intervals.count) / max(seconds, 0.001), percentile(0.95), percentile(0.99),
-            (ordered.last ?? 0) * 1000, Double(hitches) * 100 / Double(intervals.count), severe)
-        ScrollLog.shared.add(line)
+        ScrollLog.shared.add(ScrollSummary(
+            surface: surface, seconds: seconds, fps: Double(intervals.count) / max(seconds, 0.001), p95: percentile(0.95),
+            p99: percentile(0.99), worst: (ordered.last ?? 0) * 1000, hitchFrames: hitches,
+            hitchPercent: Double(hitches) * 100 / Double(intervals.count), severe: severe, hz: maximumHz))
     }
 }
 

@@ -55,16 +55,22 @@ enum Fixtures {
             let body = index % 7 == 0
                 ? "Line one of a longer message that wraps over several lines so the row height varies. Line two carries the detail the sender wanted to show. Line three ends it."
                 : "Short message number \(index)."
+            // One in nine carries a picture, so the fling crosses thumbnails the way the phone's inbox does.
+            let picture = index % 9 == 4
+                ? NtfyAttachment(name: "pic-\(index).png", type: "image/png", size: 40_000, expires: now + 86400, url: "https://ntfy.fake/file/pic-\(index).png")
+                : nil
             return InboxEvent(
                 eventId: "p-\(index)", topic: topics[index % topics.count], logicalId: "p-\(index)", time: now - age,
                 title: "Event \(index) from channel \(index % topics.count)", message: body, priority: index % 11 == 0 ? 4 : 3,
-                contentType: nil, actions: [], attachment: nil, receivedAt: (now - age) * 1000)
+                contentType: nil, actions: [], attachment: picture, receivedAt: (now - age) * 1000)
         }
         guard let result = try? store.apply(events, origin: origin, now: now) else { return }
         let ids = Dictionary(uniqueKeysWithValues: result.outcomes.compactMap { out in out.messageId.map { (out.eventId, $0) } })
         for index in 0..<500 where index % 10 != 0 {
             if let id = ids["p-\(index)"] { try? store.markRead(id: id) }
         }
+        let picture = png()
+        for index in 0..<500 where index % 9 == 4 { place(ids["p-\(index)"], store, "pic-\(index).png", "p-\(index)", picture) }
         for record in (try? store.channels()) ?? [] {
             guard let n = topics.firstIndex(of: record.topic) else { continue }
             let edit = ChannelEdit(name: .some("Channel \(n)"), icon: ChannelIcon.symbol(symbols[n % symbols.count]).raw, hue: n % Hue.count, pinned: n < 2)

@@ -1,5 +1,6 @@
 import InboxCore
 import InboxStore
+import os
 import UIKit
 
 /// The picture shown on a channel's alerts (PLAN 5.7): 256 px, square, opaque, a solid tile in the channel's hue with a
@@ -56,6 +57,8 @@ enum AvatarRenderer {
 
 /// Writes what the extension reads: `Snapshot/channels.json`, `Snapshot/state.json` and `Avatars/`.
 enum SnapshotWriter {
+    private static let drawnLooks = OSAllocatedUnfairLock(initialState: [String: String]())
+
     static func write(settings: AppSettings, channels records: [ChannelRecord], rules: RuleTable, unread: [String], badge: Int) {
         var channels: [String: ChannelInfo] = [:]
         for record in records { channels[record.topic] = record.info }
@@ -64,8 +67,16 @@ enum SnapshotWriter {
         if let data = try? JSONEncoder().encode(channelSnapshot) { try? SharedFiles.replace(data, name: "channels.json", in: "Snapshot") }
         let state = StateSnapshot(badge: badge, unread: unread)
         if let data = try? JSONEncoder().encode(state) { try? SharedFiles.replace(data, name: "state.json", in: "Snapshot") }
-        for (topic, info) in channels where !SharedFiles.exists("\(topic).png", in: "Avatars") {
-            if let png = AvatarRenderer.png(icon: info.icon, hue: info.hue) { try? SharedFiles.replace(png, name: "\(topic).png", in: "Avatars") }
+        // Alert pictures follow the channel's icon and colour, including the friendly defaults: drawn again when the look changed since
+        // this launch drew it (or the file is missing). A chosen picture is the user's file and is never replaced.
+        for (topic, info) in channels where !info.icon.hasPrefix("image:") {
+            let signature = "\(info.icon)|\(info.hue)"
+            let drawn = drawnLooks.withLock { $0[topic] == signature }
+            if drawn, SharedFiles.exists("\(topic).png", in: "Avatars") { continue }
+            if let png = AvatarRenderer.png(icon: info.icon, hue: info.hue) {
+                try? SharedFiles.replace(png, name: "\(topic).png", in: "Avatars")
+                drawnLooks.withLock { $0[topic] = signature }
+            }
         }
         if !SharedFiles.exists("default.png", in: "Avatars"), let png = AvatarRenderer.png(icon: ChannelInfo.defaultIcon, hue: 0) {
             try? SharedFiles.replace(png, name: "default.png", in: "Avatars")

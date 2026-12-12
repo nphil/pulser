@@ -140,10 +140,10 @@ struct FileStrip: View {
 
     var body: some View {
         if file.kind.hasThumbnail, file.state == .ready, let path = file.path {
-            PictureView(url: AppFiles.fileURL(path), maxPixel: 480, video: file.kind == .video)
+            PictureView(request: .cardThumb(url: AppFiles.fileURL(path), video: file.kind == .video), placeholder: true)
                 .frame(maxWidth: .infinity)
                 .frame(height: Size.thumb)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                .clipped()
                 .overlay(alignment: .center) {
                     if file.kind == .video {
                         Image(systemName: "play.fill").font(.title2).foregroundStyle(.white).padding(14)

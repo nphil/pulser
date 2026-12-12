@@ -93,3 +93,40 @@ public enum SizeText {
         return String(format: value >= 100 ? "%.0f %@" : "%.1f %@", value, units[unit])
     }
 }
+
+/// One measured scroll (Settings > Diagnostics) in words: a verdict and the rate on top, every number below.
+public struct ScrollSummary: Sendable, Equatable {
+    public var surface: String
+    public var seconds: Double
+    public var fps: Double
+    /// Milliseconds.
+    public var p95: Double
+    public var p99: Double
+    public var worst: Double
+    public var hitchFrames: Int
+    public var hitchPercent: Double
+    /// Frames of 50 ms or more.
+    public var severe: Int
+    /// The screen's top rate.
+    public var hz: Int
+
+    public init(surface: String, seconds: Double, fps: Double, p95: Double, p99: Double, worst: Double, hitchFrames: Int, hitchPercent: Double, severe: Int, hz: Int) {
+        self.surface = surface; self.seconds = seconds; self.fps = fps; self.p95 = p95; self.p99 = p99; self.worst = worst
+        self.hitchFrames = hitchFrames; self.hitchPercent = hitchPercent; self.severe = severe; self.hz = hz
+    }
+
+    /// Smooth: p95 within one frame slot of the screen (8.3 ms at 120 Hz) and no frame of 50 ms. Choppy: a 50 ms frame or p95 over two slots.
+    public var verdict: String {
+        let slot = 1000 / Double(max(1, hz))
+        if severe > 0 || p95 > slot * 2 { return "Choppy" }
+        return p95 <= slot * 1.05 ? "Smooth" : "Mostly smooth"
+    }
+
+    public var headline: String {
+        "\(verdict) · \(Int(fps.rounded())) fps · \(hitchFrames) \(hitchFrames == 1 ? "stutter" : "stutters")"
+    }
+
+    public var details: String {
+        String(format: "%@ · %.1f s · p95 %.1f ms · p99 %.1f ms · worst %.1f ms · hitches %.1f %% · severe %d", surface, seconds, p95, p99, worst, hitchPercent, severe)
+    }
+}

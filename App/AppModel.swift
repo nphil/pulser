@@ -79,6 +79,7 @@ final class AppModel {
     private init() {
         if AppEnvironment.isFake { AppEnvironment.prepareFake() }
         settings = SettingsStore.load()
+        ThumbMetrics.configure(screenWidth: UIScreen.main.bounds.width)
         if let opened = try? InboxStore.open(at: AppFiles.databaseURL) {
             store = opened
         } else {

@@ -44,6 +44,19 @@
   Inbox 58 fps average (min 55), worst frame 83 ms, 2.5 % hitch time; Channels 58 fps (min 52), worst 95 ms, 2.1 %; Xcode printed only the clock metric,
   not scroll deceleration or hitch ratio (those need a phone). The phone check is D25 (p95 <= 8.3 ms, no frame >= 50 ms, first fling <= 20 ms), untested.
 
+- Build 106 device test (2026-12-12, Nitin's iPhone, `docs/DEVICE-TEST.md` B1-B5): catch-up, attachments, themes, Focus break-through pass; scrolling is
+  116-120 fps, p95 8.3 ms, no severe frame, but two flings had a ~29 ms frame, so D25's "first fling <= 20 ms" is not met.
+
+- Polish round 1 (CI run RUN_ID; nothing of it has run on a phone yet, rows P1-P8): history imported by `SyncEngine` is stored read (`InboxStore.apply(historyIsRead:)`,
+  cutoff = channel `addedAt` - 120 s, so only later messages are unread; existing unread rows are untouched, use "mark all read");
+  `InboxCore/ChannelDefaults` gives known and unknown topics a friendly name, symbol and hue (stored at channel creation and by migration `v2-channel-defaults` for
+  uncustomised rows; the name stays NULL so `displayName` resolves it; `SnapshotWriter` re-draws the alert avatar when the look changed, so the extension shows the same);
+  `MessageText` cleans previews (leading "...", Markdown marks, whitespace) and hides ntfy's "You received a file" line next to a file; cards render inline
+  Markdown, the sheet always uses `MarkdownView`; pictures open in `ImageViewer` (full screen, zoom, swipe to close, Share); the sheet has one Share (the file) and
+  Copy, opens at large; theme tiles are pre-rendered bitmaps (`ThemeSwatch`); card thumbnails are cropped and rounded off the main thread by `ImageCache`
+  (`Request.frame/radius`, fixed 160 pt slot, prefetch of the first 60 cards); Diagnostics shows `ScrollSummary` (verdict, fps, stutters, numbers underneath); the channel
+  page header shows topic and host as small plain text. Perf fixtures now include picture messages. Simulator scroll numbers: PERF_NUMBERS. Screenshots: artifact `screens` of run RUN_ID.
+
 ## Repository visibility (temporary)
 GitHub `nphil/pulser` is PUBLIC for now, by Nitin's choice, so the CI Mac minutes are free. When development is done, make it private again:
 `gh api -X PATCH repos/nphil/pulser -f visibility=private`. NateForge (`origin`) stays private. Never commit secrets; the repo holds none.

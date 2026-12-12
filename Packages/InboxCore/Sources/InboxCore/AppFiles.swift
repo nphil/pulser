@@ -15,9 +15,10 @@ public struct ChannelInfo: Codable, Sendable, Equatable {
 
     public static let defaultIcon = "symbol:bell.fill"
 
-    /// What a channel looks like before Nitin customises it: its topic as the name, a bell, a hue from the topic.
+    /// What a channel looks like before Nitin customises it: a friendly name, an icon and hue from the topic (`ChannelDefaults`).
     public static func standard(topic: String) -> ChannelInfo {
-        ChannelInfo(name: topic, icon: defaultIcon, hue: Hue.index(forTopic: topic))
+        let look = ChannelDefaults.look(topic: topic)
+        return ChannelInfo(name: look.name, icon: "symbol:" + look.symbol, hue: look.hue)
     }
 }
 
