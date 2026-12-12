@@ -13,7 +13,7 @@ struct ImageViewer: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.black.ignoresSafeArea().accessibilityIdentifier("image.viewer")
             if let image {
                 ZoomableImage(image: image, zoomed: $zoomed)
                     .ignoresSafeArea()
@@ -57,7 +57,6 @@ struct ImageViewer: View {
         )
         .statusBarHidden()
         .task { image = await ImageCache.shared.image(.init(url: url, maxPixel: 2400)) }
-        .accessibilityIdentifier("image.viewer")
     }
 }
 
