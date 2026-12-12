@@ -33,6 +33,7 @@ struct SearchScreen: View {
             .themedBackdrop()
             .scrollTelemetry("Search")
             .navigationTitle("Search")
+            .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Messages")
             .sheet(item: $message) { MessageSheet(model: model, id: $0.id).themedSheet() }
             .task(id: model.searchResults?.map(\.id)) { await build() }
         }

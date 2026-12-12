@@ -19,12 +19,14 @@ enum Manrope {
 
     /// The variable font's weight axis is reached through the weight trait of its family.
     func uiFont(size: CGFloat) -> UIFont {
-        let weight: UIFont.Weight = switch self {
-        case .medium: .medium
-        case .semiBold: .semibold
-        case .bold: .bold
+        // The weight axis ("wght") of the variable font, set directly: the weight trait does not reach it.
+        let wght: CGFloat = switch self {
+        case .medium: 500
+        case .semiBold: 600
+        case .bold: 700
         }
-        let descriptor = UIFontDescriptor(fontAttributes: [.family: "Manrope", .traits: [UIFontDescriptor.TraitKey.weight: weight]])
+        let variation = UIFontDescriptor.AttributeName(rawValue: "NSCTFontVariationAttribute")
+        let descriptor = UIFontDescriptor(fontAttributes: [.family: "Manrope", variation: [2003265652: wght]])
         return UIFont(descriptor: descriptor, size: size)
     }
 
