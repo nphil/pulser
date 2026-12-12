@@ -255,3 +255,41 @@ func ev(
         #expect(try s.ledger().contiguous == 10_000)
     }
 }
+
+@Suite struct HistoryReadTests {
+    @Test func historyOlderThanTheChannelIsReadAndNewMessagesAreUnread() throws {
+        let s = try InboxStore.inMemory()
+        try s.setSubscribed(origin: origin, topics: ["t"], now: 1000)
+        let events = [
+            ev("old", time: 100, seq: nil), ev("week", time: 1000 - 7 * 86400),
+            ev("justBefore", time: 1000 - 30), ev("live", time: 1005), ev("later", time: 5000),
+        ]
+        let r = try s.apply(events, origin: origin, now: 6000, historyIsRead: true)
+        #expect(r.inserted == 5 && r.unread == 3)
+        let unread = try s.inboxPage(filter: .unread).rows.map(\.eventId)
+        #expect(Set(unread) == ["justBefore", "live", "later"])
+        // Off by default: everything stays unread, as the plain store tests expect.
+        let t = try InboxStore.inMemory()
+        try t.setSubscribed(origin: origin, topics: ["t"], now: 1000)
+        #expect(try t.apply(events, origin: origin, now: 6000).unread == 5)
+    }
+
+    @Test func aNewerRevisionOfReadHistoryIsUnreadAgain() throws {
+        let s = try InboxStore.inMemory()
+        try s.setSubscribed(origin: origin, topics: ["t"], now: 1000)
+        _ = try s.apply([ev("a", logical: "job", time: 10)], origin: origin, now: 2000, historyIsRead: true)
+        #expect(try s.unreadCount() == 0)
+        _ = try s.apply([ev("b", logical: "job", time: 1500)], origin: origin, now: 2000, historyIsRead: true)
+        #expect(try s.unreadCount() == 1)
+    }
+
+    @Test func newChannelsGetFriendlyDefaults() throws {
+        let s = try InboxStore.inMemory()
+        try s.setSubscribed(origin: origin, topics: ["beastnas-media"], now: 10)
+        _ = try s.apply([ev("a", topic: "disk-alerts", time: 11)], origin: origin, now: 12)
+        let byTopic = Dictionary(uniqueKeysWithValues: try s.channels().map { ($0.topic, $0) })
+        #expect(byTopic["beastnas-media"]?.displayName == "Media" && byTopic["beastnas-media"]?.icon == "symbol:play.rectangle")
+        #expect(byTopic["disk-alerts"]?.displayName == "Disk Alerts" && byTopic["disk-alerts"]?.icon == "symbol:internaldrive")
+        #expect(try s.inboxPage().rows.first?.channelName == "Disk Alerts")
+    }
+}

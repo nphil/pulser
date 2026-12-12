@@ -2,7 +2,7 @@ import InboxCore
 import InboxStore
 import SwiftUI
 
-/// One message in a sheet that opens at medium height and pulls up to large: Markdown text, tags, priority, link, file, actions.
+/// One message in a sheet that opens tall (large; a message with a file can be pulled down to medium): Markdown text, tags, priority, link, file, actions.
 struct MessageSheet: View {
     let model: AppModel
     let id: Int64
@@ -14,6 +14,8 @@ struct MessageSheet: View {
     @State private var loaded = false
     @State private var preview: FileRef?
     @State private var saving: FileRef?
+    @State private var viewing: FileRef?
+    @State private var detent = PresentationDetent.large
 
     var body: some View {
         NavigationStack {
@@ -56,8 +58,9 @@ struct MessageSheet: View {
             }
             .sheet(item: $preview) { QuickLookView(url: $0.url) }
             .sheet(item: $saving) { SaveToFilesView(url: $0.url) }
+            .fullScreenCover(item: $viewing) { ImageViewer(url: $0.url) }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .large], selection: $detent)
         .presentationDragIndicator(.visible)
         .accessibilityIdentifier("message.sheet")
     }
@@ -79,12 +82,8 @@ struct MessageSheet: View {
             if let title = row.title, !title.isEmpty {
                 Text(title).font(.title3.weight(.semibold)).foregroundStyle(theme.ink)
             }
-            if let text = row.body, !text.isEmpty {
-                if detail.contentType == "text/markdown" {
-                    MarkdownView(text: text)
-                } else {
-                    Text(text).font(.body).foregroundStyle(theme.ink).textSelection(.enabled)
-                }
+            if let text = MessageText.body(row.body, hasFile: row.attachment != nil).map(MessageText.clean), !text.isEmpty {
+                MarkdownView(text: text)
             }
             if row.truncated {
                 Text("This message was shortened.").font(.footnote).foregroundStyle(theme.ink2)
@@ -100,11 +99,11 @@ struct MessageSheet: View {
                 .accessibilityIdentifier("message.link")
             }
             if let file = row.attachment {
-                AttachmentSection(model: model, messageId: row.id, file: file, preview: $preview, saving: $saving)
+                AttachmentSection(model: model, messageId: row.id, file: file, preview: $preview, saving: $saving, viewing: $viewing)
             }
             actions(detail)
             HStack(spacing: Space.s2) {
-                if let text = row.body ?? row.title {
+                if let text = MessageText.body(row.body, hasFile: row.attachment != nil).map(MessageText.clean) ?? row.title, !text.isEmpty {
                     Button {
                         UIPasteboard.general.string = text
                         Haptics.success()
@@ -112,9 +111,6 @@ struct MessageSheet: View {
                     } label: { Label("Copy", systemImage: "doc.on.doc") }
                     .buttonStyle(ActionButtonStyle())
                     .accessibilityIdentifier("message.copy")
-                    ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
-                        .buttonStyle(ActionButtonStyle())
-                        .accessibilityIdentifier("message.share")
                 }
             }
         }
@@ -195,6 +191,7 @@ struct AttachmentSection: View {
     let file: AttachmentInfo
     @Binding var preview: FileRef?
     @Binding var saving: FileRef?
+    @Binding var viewing: FileRef?
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -205,7 +202,7 @@ struct AttachmentSection: View {
                 if let path = file.path, AppFiles.fileExists(path) {
                     let url = AppFiles.fileURL(path)
                     HStack(spacing: Space.s2) {
-                        Button { preview = FileRef(url: url) } label: { Label("Open", systemImage: "eye") }
+                        Button { open(url) } label: { Label("Open", systemImage: "eye") }
                             .buttonStyle(ActionButtonStyle(primary: true)).accessibilityIdentifier("file.open")
                         Button { saving = FileRef(url: url) } label: { Label("Save", systemImage: "square.and.arrow.down") }
                             .buttonStyle(ActionButtonStyle()).accessibilityIdentifier("file.save")
@@ -238,10 +235,16 @@ struct AttachmentSection: View {
     @ViewBuilder
     private var head: some View {
         if file.kind.hasThumbnail, file.state == .ready, let path = file.path, AppFiles.fileExists(path) {
-            PictureView(url: AppFiles.fileURL(path), maxPixel: 900, video: file.kind == .video, fill: false)
-                .frame(maxWidth: .infinity, maxHeight: Size.preview)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-                .accessibilityLabel(file.displayName)
+            let url = AppFiles.fileURL(path)
+            Button { open(url) } label: {
+                PictureView(request: .init(url: url, maxPixel: 900, video: file.kind == .video), fill: false, placeholder: true)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: Size.preview)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(file.displayName)
+            .accessibilityIdentifier("file.picture")
         }
         HStack(spacing: Space.s2) {
             Image(systemName: file.kind.symbol).foregroundStyle(theme.ink2).accessibilityHidden(true)
@@ -253,6 +256,11 @@ struct AttachmentSection: View {
         }
         .padding(Space.s3)
         .wellSurface(radius: Radius.control)
+    }
+
+    /// A still picture opens full screen; everything else in Quick Look.
+    private func open(_ url: URL) {
+        if file.kind == .image { viewing = FileRef(url: url) } else { preview = FileRef(url: url) }
     }
 
     private func note(_ text: String) -> some View {

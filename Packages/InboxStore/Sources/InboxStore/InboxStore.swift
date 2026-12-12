@@ -32,16 +32,17 @@ public final class InboxStore: Sendable {
         return db.lastInsertedRowID
     }
 
-    static func channelId(_ db: Database, serverId: Int64, topic: String, now: Int, subscribed: Bool = false) throws -> Int64 {
+    static func channelId(_ db: Database, serverId: Int64, topic: String, now: Int, subscribed: Bool = false, tags: [String] = []) throws -> Int64 {
         if let id = try Int64.fetchOne(
             db, sql: "SELECT id FROM channel WHERE serverId = ? AND topic = ?", arguments: [serverId, topic])
         {
             if subscribed { try db.execute(sql: "UPDATE channel SET subscribed = 1 WHERE id = ?", arguments: [id]) }
             return id
         }
+        let look = ChannelDefaults.look(topic: topic, tags: tags)
         try db.execute(
-            sql: "INSERT INTO channel (serverId, topic, hue, subscribed, addedAt) VALUES (?, ?, ?, ?, ?)",
-            arguments: [serverId, topic, Hue.index(forTopic: topic), subscribed, now])
+            sql: "INSERT INTO channel (serverId, topic, icon, hue, subscribed, addedAt) VALUES (?, ?, ?, ?, ?, ?)",
+            arguments: [serverId, topic, "symbol:" + look.symbol, look.hue, subscribed, now])
         return db.lastInsertedRowID
     }
 
@@ -58,7 +59,10 @@ public final class InboxStore: Sendable {
 
     /// Applies a batch of events in one transaction: revisions per `RevisionPolicy`, the sequence ledger, channel cursors.
     /// `origin` is the ntfy server the topics belong to.
-    public func apply(_ events: [InboxEvent], origin: String, now: Int = InboxStore.now()) throws -> ApplyResult {
+    ///
+    /// `historyIsRead`: a message older than its channel's first appearance (less `historyGrace`) is stored as read, so history
+    /// imported at setup or when a channel is added does not show up as unread; only messages arriving afterwards do.
+    public func apply(_ events: [InboxEvent], origin: String, now: Int = InboxStore.now(), historyIsRead: Bool = false) throws -> ApplyResult {
         try writer.write { db in
             var result = ApplyResult()
             guard !events.isEmpty else { result.unread = try Self.unreadCount(db); return result }
@@ -67,13 +71,21 @@ public final class InboxStore: Sendable {
             var ledger = try Self.ledger(db)
             var ledgerChanged = false
             var cursors: [String: Int] = [:]
+            var firstSeen: [Int64: Int] = [:]
             for e in events {
                 let channel: Int64
                 if let c = channels[e.topic] { channel = c } else {
-                    channel = try Self.channelId(db, serverId: server, topic: e.topic, now: now)
+                    channel = try Self.channelId(db, serverId: server, topic: e.topic, now: now, tags: e.tags)
                     channels[e.topic] = channel
                 }
-                let outcome = try Self.applyOne(db, e, channel: channel, result: &result, now: now)
+                var readBefore: Int?
+                if historyIsRead {
+                    if firstSeen[channel] == nil {
+                        firstSeen[channel] = try Int.fetchOne(db, sql: "SELECT addedAt FROM channel WHERE id = ?", arguments: [channel]) ?? now
+                    }
+                    readBefore = firstSeen[channel].map { $0 - Self.historyGrace }
+                }
+                let outcome = try Self.applyOne(db, e, channel: channel, result: &result, now: now, readBefore: readBefore)
                 result.outcomes.append(outcome)
                 if let s = e.seq, s > ledger.contiguous, !ledger.pending.contains(s) { ledger.record(s); ledgerChanged = true }
                 if e.via == .stream || e.via == .poll { cursors[e.topic] = max(cursors[e.topic] ?? 0, e.time) }
@@ -90,7 +102,10 @@ public final class InboxStore: Sendable {
         }
     }
 
-    private static func applyOne(_ db: Database, _ e: InboxEvent, channel: Int64, result: inout ApplyResult, now: Int) throws
+    /// Seconds before a channel's first appearance that still count as "just now" (a live message is a moment old when it lands).
+    static let historyGrace = 120
+
+    private static func applyOne(_ db: Database, _ e: InboxEvent, channel: Int64, result: inout ApplyResult, now: Int, readBefore: Int?) throws
         -> EventOutcome
     {
         let current = try Row.fetchOne(
@@ -106,7 +121,7 @@ public final class InboxStore: Sendable {
         let oldUrl: String? = current?["attUrl"]
         switch action {
         case .insert:
-            try insertMessage(db, e, channel: channel, deleted: false, now: now)
+            try insertMessage(db, e, channel: channel, deleted: false, now: now, read: readBefore.map { e.time < $0 } ?? false)
             messageId = db.lastInsertedRowID
         case .replace, .revive:
             let keepFile = e.attachment?.url != nil && e.attachment?.url == oldUrl
@@ -143,7 +158,7 @@ public final class InboxStore: Sendable {
         ]
     }
 
-    private static func insertMessage(_ db: Database, _ e: InboxEvent, channel: Int64, deleted: Bool, now: Int) throws {
+    private static func insertMessage(_ db: Database, _ e: InboxEvent, channel: Int64, deleted: Bool, now: Int, read: Bool = false) throws {
         var args: [DatabaseValueConvertible?]
         if deleted {
             args = [e.eventId, e.notificationId, e.time, nil, nil, nil, 3, nil, nil, nil, nil, nil, nil, false, false, e.via.rawValue,
@@ -151,7 +166,7 @@ public final class InboxStore: Sendable {
         } else {
             args = contentArguments(e, now: now)
         }
-        let head: [DatabaseValueConvertible?] = [channel, e.logicalId, deleted, deleted ? now : nil]
+        let head: [DatabaseValueConvertible?] = [channel, e.logicalId, deleted, deleted || read ? now : nil]
         try db.execute(
             sql: """
                 INSERT INTO message (channelId, logicalId, deleted, readAt, eventId, notificationId, time, expires, title, body,

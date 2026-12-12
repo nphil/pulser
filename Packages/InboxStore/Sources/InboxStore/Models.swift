@@ -34,7 +34,7 @@ public struct MessageRow: Sendable, Equatable, Identifiable {
     public var id: Int64
     public var channelId: Int64
     public var topic: String
-    /// The channel's own name, else its topic.
+    /// The channel's own name, else the friendly default for its topic.
     public var channelName: String
     public var channelIcon: String
     public var hue: Int
@@ -58,7 +58,7 @@ public struct MessageRow: Sendable, Equatable, Identifiable {
     init(row: Row) {
         id = row["id"]; channelId = row["channelId"]; topic = row["topic"]
         let name: String? = row["channelName"]
-        channelName = name ?? row["topic"]
+        channelName = name ?? ChannelDefaults.name(topic: row["topic"])
         channelIcon = row["channelIcon"]; hue = row["hue"]; logicalId = row["logicalId"]; eventId = row["eventId"]
         notificationId = row["notificationId"]; time = row["time"]; title = row["title"]; body = row["body"]
         priority = row["priority"]
@@ -144,7 +144,7 @@ public struct ChannelRecord: Sendable, Equatable, Identifiable {
     public var historyIncompleteBefore: Int?
     public var addedAt: Int
 
-    public var displayName: String { name ?? topic }
+    public var displayName: String { name ?? ChannelDefaults.name(topic: topic) }
 
     init(row: Row) {
         id = row["id"]; serverId = row["serverId"]; topic = row["topic"]; name = row["name"]; icon = row["icon"]

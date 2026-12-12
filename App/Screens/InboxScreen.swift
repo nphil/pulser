@@ -225,7 +225,7 @@ struct CardMenu: View {
         } else {
             Button("Mark read", systemImage: "envelope.open") { model.markRead(card.id) }
         }
-        if let text = card.body ?? card.title {
+        if let text = card.plainBody ?? card.title {
             Button("Copy text", systemImage: "doc.on.doc") {
                 UIPasteboard.general.string = text
                 ToastCenter.shared.show("Copied")

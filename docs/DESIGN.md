@@ -20,9 +20,13 @@ How the app looks and how to keep it that way. The approved look is `docs/design
 
 ## Channels
 - 12 hues, derived per theme in OKLCH (`ChannelColour`): glyph colour, tile fill, card wash, page wash. Hue index 0-11, names in `Hue.names`.
+- Defaults (`InboxCore/ChannelDefaults`): a built-in table maps common topics to a friendly name, SF Symbol and hue; other topics get a title-cased name and a symbol from tags or keywords (bell last). Applied only while the user has not customised the channel; the alert (extension) uses the same name and avatar.
 - A channel has a symbol, an emoji or a picture; the picture is scaled to fill, 256 px, opaque, and is also the alert avatar (`Avatars/<topic>.png`).
 
 ## Cards and rows
+- Text: previews go through `MessageText` (strip leading "..." / "…", Markdown marks, collapse whitespace); cards show inline Markdown; the sheet renders full Markdown. ntfy's automatic "You received a file: x" line is hidden next to a file.
+- Pictures: a card thumbnail is a pre-cropped, pre-rounded bitmap in a fixed 160 pt slot (`ImageCache.Request.frame/radius`, no mask on the main thread); tapping a still picture opens `ImageViewer` (full screen, black, pinch / double-tap zoom, swipe down closes, Share).
+- Theme tiles (Settings > Appearance) are static bitmaps drawn once per theme by `ThemeSwatch` (backdrop, card fill and rim, text, three swatches) and cached.
 - Card: fill + hairline + lit rim; an unread card has a channel-coloured wash and a dot at its top-leading corner; stacked slivers show a bundle.
 - Priority pills: Low, High, Urgent only (normal has none).
 - States (PLAN 6.3): empty, loading skeleton (no shimmer), offline with "as of N min ago" and Retry, error, permission denied, history incomplete.

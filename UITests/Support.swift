@@ -103,6 +103,19 @@ extension XCTestCase {
         tap(labelled(app, "Reply finished"), "the Cody message")
         if any(app, "message.sheet").waitForExistence(timeout: 10) { shot("02-message") }
         tap(app.buttons["message.done"], "Done")
+
+        // A message with a picture, and the picture full screen.
+        let door = labelled(app, "Someone is at the door")
+        reveal(app, door)
+        if tap(door, "the door-camera message") {
+            if any(app, "file.picture").waitForExistence(timeout: 10) {
+                shot("02b-message-picture")
+                any(app, "file.picture").tap()
+                if any(app, "image.viewer").waitForExistence(timeout: 10) { shot("02c-viewer") }
+                tap(any(app, "viewer.close"), "the viewer's close button")
+            }
+            tap(app.buttons["message.done"], "Done")
+        }
         for _ in 0..<8 where !any(app, "inbox.filter.important").isHittable { app.swipeDown() }
 
         tap(any(app, "inbox.filter.important"), "the Important filter")

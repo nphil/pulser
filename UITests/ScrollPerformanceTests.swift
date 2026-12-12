@@ -35,7 +35,7 @@ final class ScrollPerformanceTests: XCTestCase {
         // What the app's own monitor saw.
         tab(app, "Settings")
         if tap(any(app, "settings.diagnostics"), "the diagnostics page") {
-            let lines = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' fps '")).allElementsBoundByIndex.map(\.label)
+            let lines = app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' fps ' OR label CONTAINS 'p95'")).allElementsBoundByIndex.map(\.label)
             XCTAssertFalse(lines.isEmpty, "The scroll monitor recorded nothing")
             let text = lines.joined(separator: "\n")
             print("scroll monitor, \(surface):\n\(text)")

@@ -9,6 +9,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ALLOW = (
     "Config/Brand.xcconfig", "docs/", "README.md", "AGENTS.md", "CLAUDE.md", "LICENSE", "THIRD-PARTY-NOTICES.md",
     "Design/", "tools/mock/", ".github/", ".gitea/",
+    # A table of the user's own topic names, one of which is literally the brand word.
+    "Packages/InboxCore/Sources/InboxCore/ChannelDefaults.swift",
 )
 
 def brand() -> str:
