@@ -24,7 +24,7 @@ struct ChannelsScreen: View {
                         title: "No channels yet", message: "Follow a channel to get its alerts here.", systemImage: "square.grid.2x2",
                         action: .init(title: "Add a channel", systemImage: "plus") { adding = true }, identifier: "channels.empty")
                 } else {
-                    VStack(alignment: .leading, spacing: Space.s3) {
+                    VStack(alignment: .leading, spacing: Space.s2) {
                         Text(layout.summary).font(.subheadline).foregroundStyle(theme.ink2).padding(.bottom, Space.s1)
                         if !layout.pinned.isEmpty {
                             SectionLabel(title: "Pinned")
@@ -38,7 +38,7 @@ struct ChannelsScreen: View {
                         }
                         if !layout.others.isEmpty {
                             SectionLabel(title: layout.pinned.isEmpty ? "Channels" : "All channels")
-                                .padding(.top, layout.pinned.isEmpty ? 0 : Space.s2)
+                                .padding(.top, layout.pinned.isEmpty ? 0 : Space.s3)
                             GroupCard {
                                 ForEach(Array(layout.others.enumerated()), id: \.element.id) { index, entry in
                                     if index > 0 { RowRule() }

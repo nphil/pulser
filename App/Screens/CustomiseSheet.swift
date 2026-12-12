@@ -111,7 +111,7 @@ struct CustomiseSheet: View {
                     PriorityPill(badge: .urgent)
                 }
                 Text("Plex is down").font(.callout.weight(.semibold)).foregroundStyle(theme.ink)
-                Text("This is how messages from this channel look.").font(.subheadline).foregroundStyle(theme.ink2)
+                Text("This is how messages from this channel look.").font(.subheadline).foregroundStyle(theme.ink2).padding(.top, 2)
             }
         }
         .padding(Space.s3 + 2)
