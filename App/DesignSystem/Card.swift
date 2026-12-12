@@ -6,9 +6,21 @@ struct CardSurface: ViewModifier {
     var tint: ChannelTint?
     var lit = false
     var radius: CGFloat = Radius.card
+    /// Width over height of the card, so the rim's light falls at the mock's 165 degrees whatever the shape.
+    var aspect: CGFloat = Self.messageAspect
+
+    static let messageAspect: CGFloat = 2.2
 
     @Environment(\.theme) private var theme
     @Environment(\.channelGlow) private var glow
+
+    /// Where a CSS `linear-gradient(165deg)` starts and ends on a box of this aspect, in unit coordinates.
+    private var rimPoints: (UnitPoint, UnitPoint) {
+        let sine = 0.2588, cosine = 0.9659
+        let length = sine * aspect + cosine
+        let x = 0.5 - sine * length / (2 * aspect), y = 0.5 - cosine * length / 2
+        return (UnitPoint(x: x, y: y), UnitPoint(x: 1 - x, y: 1 - y))
+    }
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -28,7 +40,7 @@ struct CardSurface: ViewModifier {
                 shape.strokeBorder(
                     LinearGradient(
                         stops: [.init(color: theme.rimTop, location: 0), .init(color: theme.rimMid, location: 0.38), .init(color: theme.rimLow, location: 1)],
-                        startPoint: UnitPoint(x: 0.41, y: -0.24), endPoint: UnitPoint(x: 0.59, y: 1.24)),
+                        startPoint: rimPoints.0, endPoint: rimPoints.1),
                     lineWidth: 1)
             }
             .clipShape(shape)
@@ -36,8 +48,8 @@ struct CardSurface: ViewModifier {
 }
 
 extension View {
-    func cardSurface(tint: ChannelTint? = nil, lit: Bool = false, radius: CGFloat = Radius.card) -> some View {
-        modifier(CardSurface(tint: tint, lit: lit, radius: radius))
+    func cardSurface(tint: ChannelTint? = nil, lit: Bool = false, radius: CGFloat = Radius.card, aspect: CGFloat = CardSurface.messageAspect) -> some View {
+        modifier(CardSurface(tint: tint, lit: lit, radius: radius, aspect: aspect))
     }
 }
 
@@ -47,7 +59,7 @@ struct GroupCard<Content: View>: View {
 
     var body: some View {
         VStack(spacing: 0) { content }
-            .cardSurface()
+            .cardSurface(aspect: 1.2)
     }
 }
 

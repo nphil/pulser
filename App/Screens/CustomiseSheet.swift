@@ -130,9 +130,15 @@ struct CustomiseSheet: View {
         }
     }
 
+    /// The offered symbols, with the channel's current one first when it is not among them.
+    private var shownSymbols: [String] {
+        if case .symbol(let current) = icon, picture == nil, !Self.symbols.contains(current) { return [current] + Self.symbols.dropLast() }
+        return Self.symbols
+    }
+
     private var iconGrid: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s2), count: 7), spacing: Space.s2) {
-            ForEach(Self.symbols, id: \.self) { symbol in
+            ForEach(shownSymbols, id: \.self) { symbol in
                 let on = picture == nil && icon == .symbol(symbol)
                 Button {
                     Haptics.selection()

@@ -110,7 +110,7 @@ private struct PinnedTile: View, Equatable {
         }
         .padding(Space.s3 + 2)
         .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
-        .cardSurface(tint: theme.tint(entry.hue), lit: true)
+        .cardSurface(tint: theme.tint(entry.hue), lit: true, aspect: 1.4)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("channels.tile")
     }

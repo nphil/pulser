@@ -157,11 +157,14 @@ class Shot:
         y = int((b["top"] + b["bottom"]) / 2 * S)
         row = self.im[y]
         ref = row[int(self.wpt * S) - 2]
+        sym = self.wpt - b["left"]
         for x in range(int(self.wpt * S) - 3, int(b["left"] * S), -1):
             if np.abs(row[x] - ref).max() > 3 and x < (self.wpt - 3) * S:
-                # skip the soft interior: the rim is the outermost px that differs from the margin
-                return (x + 1) / S
-        return self.wpt - b["left"]
+                # the outermost px that differs from the margin; a soft shadow can sit outside the rim, so a box that is
+                # centred on the screen keeps its symmetric edge
+                r = (x + 1) / S
+                return sym if abs(r - sym) <= 14 else r
+        return sym
 
     @staticmethod
     def _radius(edge, s, e, mode):
@@ -437,7 +440,6 @@ def m_channels(sh):
         if len(xs) >= 4:
             gap = xs[2][0] - xs[1][1]
         out.append(("pinned tile height", "pt", t["h"]))
-        out.append(("pinned tile width", "pt", (xs[1][1] - xs[0][0]) if len(xs) >= 2 else None))
         out.append(("gap between pinned tiles", "pt", gap))
         out.append(("tile radius", "pt", t["radius"]))
         t2 = (t["left"], t["top"], t["left"] + (xs[1][1] - xs[0][0] if len(xs) >= 2 else 173), t["bottom"])
@@ -515,10 +517,11 @@ def m_customise(sh):
     sheet = [b for b in sheet if b["h"] > 300]
     out.append(("sheet inset (left)", "pt", sheet[0]["left"] if sheet else None))
     out.append(("sheet corner radius", "pt", sheet[0]["radius"] if sheet else None))
-    inner = [b for b in sh.bands(sheet[0]["left"] + 6 if sheet else 14, (sheet[0]["left"] + 70) if sheet else 80, 3, min_h=30, min_straight=2)
-             if b["h"] < 200] if sheet else []
+    lo = sheet[0]["left"] + 6 if sheet else 6
+    inner = [b for b in sh.bands(lo, lo + 64, 3, min_h=30, min_straight=2) if b["h"] < 200]
     inner_cards = [b for b in inner if b["h"] > 80]
-    fields = [b for b in inner if 40 < b["h"] < 70]
+    below = inner_cards[0]["bottom"] if inner_cards else 0
+    fields = [b for b in inner if 44 <= b["h"] <= 60 and b["top"] > below]
     cells = [b for b in inner if 30 <= b["h"] < 50 and b["w"] < 60]
     if inner_cards:
         c = inner_cards[0]

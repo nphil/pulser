@@ -35,6 +35,10 @@
   Device checks: custom picture on the next alert, Quick Look/Save/Share of a PDF, log, zip and big video, glass look under Increase Contrast and
   Reduce Transparency, scroll frame stats (Settings > Diagnostics > Measure scrolling), and the lock-screen communication-style alert.
 
+## Repository visibility (temporary)
+GitHub `nphil/pulser` is PUBLIC for now, by Nitin's choice, so the CI Mac minutes are free. When development is done, make it private again:
+`gh api -X PATCH repos/nphil/pulser -f visibility=private`. NateForge (`origin`) stays private. Never commit secrets; the repo holds none.
+
 ## In flight
 - Build 104 (0.1.0) is uploaded and processed (VALID) in App Store Connect, uploaded 2026-12-11 with Nitin's go-ahead. Next: install it from TestFlight on his phone and run the push test.
 
