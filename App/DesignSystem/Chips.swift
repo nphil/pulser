@@ -130,7 +130,7 @@ struct SegmentedFilter<Value: Hashable>: View {
                     }
                     .foregroundStyle(on ? theme.ink : theme.ink2)
                     .frame(maxWidth: .infinity, minHeight: Size.action)
-                    .background { if on { Capsule().fill(theme.glassRaisedFill) } }
+                    .background { if on { Capsule().fill(theme.segmentRaised) } }
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -143,7 +143,3 @@ struct SegmentedFilter<Value: Hashable>: View {
     }
 }
 
-extension Theme {
-    /// The raised segment: the control fill over the well.
-    var glassRaisedFill: Color { glassRaised }
-}

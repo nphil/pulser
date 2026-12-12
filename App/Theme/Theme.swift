@@ -194,6 +194,8 @@ struct Theme: Identifiable, Equatable, Sendable {
     /// A control's resting fill (secondary buttons, count pills) and a recessed field.
     let controlFill: Color
     let well: Color
+    /// The chosen segment of a segmented control: a light veil over the well, as in the mock.
+    let segmentRaised: Color
     let hairline: Color
     let rimTop: Color
     let rimMid: Color
@@ -241,6 +243,7 @@ struct Theme: Identifiable, Equatable, Sendable {
         let ink = roles.ink
         cardFill = dark ? roles.glass.color : roles.glass.withAlpha(max(roles.glass.alpha, Self.lightCardFill)).color
         controlFill = (dark ? RGBA.white.withAlpha(0.10) : ink.withAlpha(0.06)).color
+        segmentRaised = (dark ? RGBA.white.withAlpha(0.13) : RGBA.white.withAlpha(0.95)).color
         well = (dark ? RGBA.black.withAlpha(0.26) : ink.withAlpha(0.055)).color
         hairline = (highContrast ? roles.edge : (dark ? RGBA.white.withAlpha(0.075) : ink.withAlpha(0.08))).color
         if highContrast {

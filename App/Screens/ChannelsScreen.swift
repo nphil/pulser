@@ -59,14 +59,14 @@ struct ChannelsScreen: View {
             .navigationDestination(for: ChannelRoute.self) { ChannelScreen(model: model, id: $0.id) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel("Add channel") }
+                    Button { adding = true } label: { Image(systemName: "plus").foregroundStyle(theme.ink).accessibilityLabel("Add channel") }
                         .accessibilityIdentifier("channels.add")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Mark all read", systemImage: "checkmark.circle") { model.markAllRead() }
                     } label: {
-                        Image(systemName: "ellipsis").accessibilityLabel("More")
+                        Image(systemName: "ellipsis").foregroundStyle(theme.ink).accessibilityLabel("More")
                     }
                     .accessibilityIdentifier("channels.menu")
                 }

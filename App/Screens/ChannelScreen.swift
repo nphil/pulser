@@ -155,7 +155,7 @@ struct ChannelScreen: View {
                 Button("Alerts on", systemImage: "bell") { model.mute(id, .off) }
             } label: {
                 let muted = (summary?.channel.muteUntil ?? 0) > InboxStore.now()
-                Image(systemName: muted ? "bell.slash.fill" : "bell").accessibilityLabel(muted ? "Muted" : "Alerts")
+                Image(systemName: muted ? "bell.slash.fill" : "bell").foregroundStyle(theme.ink).accessibilityLabel(muted ? "Muted" : "Alerts")
             }
             .accessibilityIdentifier("channel.bell")
         }
@@ -168,7 +168,7 @@ struct ChannelScreen: View {
                 Button("Clear history", systemImage: "trash", role: .destructive) { confirmClear = true }
                 Button("Remove", systemImage: "minus.circle", role: .destructive) { confirmRemove = true }
             } label: {
-                Image(systemName: "ellipsis").accessibilityLabel("More")
+                Image(systemName: "ellipsis").foregroundStyle(theme.ink).accessibilityLabel("More")
             }
             .accessibilityIdentifier("channel.menu")
         }

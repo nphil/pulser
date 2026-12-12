@@ -448,7 +448,6 @@ def m_channels(sh):
         out.append(("pinned tile unread wash", "col", sh.patch(tc["left"] + 6, tc["top"] + 60, 3, 4)))
         s = int(t["top"] * S) + 1
         out.append(("pinned tile rim (top)", "col", tuple(sh.im[s - 1:s + 2, int((tc["left"] + 30) * S):int((tc["left"] + 34) * S)].reshape(-1, 3).max(axis=0))))
-        out.append(("tile top to section label gap", "pt", None))
     if groups:
         g = groups[-1]
         out.append(("group card height / rows", "pt", None))
