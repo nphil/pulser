@@ -35,6 +35,15 @@
   Device checks: custom picture on the next alert, Quick Look/Save/Share of a PDF, log, zip and big video, glass look under Increase Contrast and
   Reduce Transparency, scroll frame stats (Settings > Diagnostics > Measure scrolling), and the lock-screen communication-style alert.
 
+- Phase 3 finish (CI run 48918222278 green, screenshots and scroll numbers from it): Search tab shows its field (UI test asserts it); large titles are SemiBold 34/40
+  like the mock; every screen was measured against the mock in both themes (`docs/design/mock-check.md`, script `tools/mock/measure.py`, side-by-side images in
+  `docs/design/mock-check/`); what still differs is listed there with reasons (thinner unread wash for contrast, stock sheet and tab bar, test set-up).
+  120 fps work from the smooth-scroll note is in (`docs/DESIGN.md` Performance rules): CI prints the built Info.plist `CADisableMinimumFrameDurationOnPhone` (true),
+  Equatable rows, `ImageCache` with prefetch, scroll flag, quantised chrome, one ticker that waits while scrolling, store/search/layout off the main thread.
+  `UITests/ScrollPerformanceTests` flings Inbox and Channels with 500 fixture messages in its own CI step (artifact `scroll-perf`). Simulator numbers (60 Hz display, indicative only):
+  Inbox 57 fps average (min 54), worst frame 61 ms, 3.8 % hitch time; Channels 58 fps (min 52), worst 70 ms, 1.5 %; Xcode printed only the clock metric,
+  not scroll deceleration or hitch ratio (those need a phone). The phone check is D25 (p95 <= 8.3 ms, no frame >= 50 ms, first fling <= 20 ms), untested.
+
 ## Repository visibility (temporary)
 GitHub `nphil/pulser` is PUBLIC for now, by nphil's choice, so the CI Mac minutes are free. When development is done, make it private again:
 `gh api -X PATCH repos/nphil/pulser -f visibility=private`. NateForge (`origin`) stays private. Never commit secrets; the repo holds none.

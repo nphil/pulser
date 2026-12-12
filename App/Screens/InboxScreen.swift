@@ -57,7 +57,7 @@ struct InboxScreen: View {
                             Text("Important").tag(InboxFilter.important)
                         }
                     } label: {
-                        Image(systemName: "line.3.horizontal.decrease").accessibilityLabel("Show")
+                        Image(systemName: "line.3.horizontal.decrease").foregroundStyle(theme.ink).accessibilityLabel("Show")
                     }
                     .accessibilityIdentifier("inbox.filterMenu")
                 }
@@ -66,7 +66,7 @@ struct InboxScreen: View {
                         Button("Mark all read", systemImage: "checkmark.circle") { model.markAllRead() }
                             .accessibilityIdentifier("inbox.markAll")
                     } label: {
-                        Image(systemName: "ellipsis").accessibilityLabel("More")
+                        Image(systemName: "ellipsis").foregroundStyle(theme.ink).accessibilityLabel("More")
                     }
                     .accessibilityIdentifier("inbox.menu")
                 }
