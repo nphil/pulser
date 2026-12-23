@@ -1,6 +1,6 @@
 # Device tests
 
-Results from My iPhone. Anything not listed here is untested on hardware.
+Results from nphil's iPhone. Anything not listed here is untested on hardware.
 
 | # | Check | Pass criterion | Result |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Gate G1 (urgent alerts break through Focus): **met**, with the Focus setting abo
 
 | D25 | Settings > Diagnostics > Measure scrolling on the phone, in Inbox and Channels with a long list | p95 <= 8.3 ms (120 Hz frame is 8.33 ms), no frame >= 50 ms, the first fling after opening a screen has no frame over 20 ms. CI runs a simulator version (`UITests/ScrollPerformanceTests`, 500 fixture messages; indicative only), the phone is the judge | untested |
 
-## Build 106 on My iPhone, 2026-12-12 (about 00:00)
+## Build 106 on nphil's iPhone, 2026-12-12 (about 00:00)
 
 | # | Check | Result |
 |---|---|---|

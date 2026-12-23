@@ -10,7 +10,7 @@ public enum ChannelDefaults {
         public let hue: Int
     }
 
-    /// Topics nphil's setup uses, by exact name.
+    /// Topics Nphil's setup uses, by exact name.
     static let known: [String: Look] = [
         "beastnas-server": Look(name: "BeastNAS", symbol: "server.rack", hue: 7),
         "beastnas-media": Look(name: "Media", symbol: "play.rectangle", hue: 9),

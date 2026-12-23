@@ -44,7 +44,7 @@
   Inbox 58 fps average (min 55), worst frame 83 ms, 2.5 % hitch time; Channels 58 fps (min 52), worst 95 ms, 2.1 %; Xcode printed only the clock metric,
   not scroll deceleration or hitch ratio (those need a phone). The phone check is D25 (p95 <= 8.3 ms, no frame >= 50 ms, first fling <= 20 ms), untested.
 
-- Build 106 device test (2026-12-12, My iPhone, `docs/DEVICE-TEST.md` B1-B5): catch-up, attachments, themes, Focus break-through pass; scrolling is
+- Build 106 device test (2026-12-12, nphil's iPhone, `docs/DEVICE-TEST.md` B1-B5): catch-up, attachments, themes, Focus break-through pass; scrolling is
   116-120 fps, p95 8.3 ms, no severe frame, but two flings had a ~29 ms frame, so D25's "first fling <= 20 ms" is not met.
 
 - Polish round 1 (CI run 48941286844 (green); nothing of it has run on a phone yet, rows P1-P8): history imported by `SyncEngine` is stored read (`InboxStore.apply(historyIsRead:)`,

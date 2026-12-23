@@ -15,7 +15,7 @@ public struct ChannelInfo: Codable, Sendable, Equatable {
 
     public static let defaultIcon = "symbol:bell.fill"
 
-    /// What a channel looks like before nphil customises it: a friendly name, an icon and hue from the topic (`ChannelDefaults`).
+    /// What a channel looks like before Nphil customises it: a friendly name, an icon and hue from the topic (`ChannelDefaults`).
     public static func standard(topic: String) -> ChannelInfo {
         let look = ChannelDefaults.look(topic: topic)
         return ChannelInfo(name: look.name, icon: "symbol:" + look.symbol, hue: look.hue)

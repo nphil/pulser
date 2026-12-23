@@ -28,7 +28,7 @@ named `...Ms` or `serverTime` are **milliseconds**.
 ## 2. Routes
 
 ### `POST /pair` (no token; pairing code)
-Request `{"code":"ABCD-EFGH","deviceId":"<uuid>","deviceName":"My iPhone"}` (code is case-insensitive, dash optional; 8 characters of
+Request `{"code":"ABCD-EFGH","deviceId":"<uuid>","deviceName":"nphil's iPhone"}` (code is case-insensitive, dash optional; 8 characters of
 `ABCDEFGHJKMNPQRSTUVWXYZ23456789`). Single use, valid 10 minutes, 5 attempts per minute per address.
 Reply `200 {"deviceId":"<uuid>","token":"hlnr_...","allowedTopics":null | ["media","backup-*"]}`. The token is shown once. The device id is kept in the spelling sent (it is part of every sealing AAD and notification id) and echoed back; the relay compares ids case-insensitively. Pairing an already
 paired device id issues a new token and revokes the old one. A phone that wants to **keep** its subscriptions and journal must send its current `Authorization: Bearer hlnr_...` header with the pairing request; without a valid token for that same id the relay starts a fresh record (no topics, no journal, sequence numbers from 1) and the phone registers again. A stale or foreign token on `/pair` is simply ignored.
@@ -38,7 +38,7 @@ paired device id issues a new token and revokes the old one. A phone that wants 
 { "revision": 12,                      // rising integer; a lower or equal one than stored is ignored (applied:false)
   "appVersion": "1.0 (104)",
   "bundleId": "net.nateshome.pulser",  // must be in the relay's allowed list
-  "name": "My iPhone",            // optional
+  "name": "nphil's iPhone",            // optional
   "apple": { "token": "<hex 32-200>", "environment": "production" | "development" } | null,
   "permissions": { "alerts": true, "timeSensitive": true, "criticalEntitlement": false, "critical": false },
   "sealing": { "key": "<base64url, 32 bytes>", "keyId": "k1" },    // keyId [A-Za-z0-9_-]{1,32}

@@ -1,6 +1,6 @@
 name: TestFlight
 
-# Manual only: nphil's go-ahead comes first (docs/PLAN.md section 8). Signs with the Apple Distribution certificate
+# Manual only: Nphil's go-ahead comes first (docs/PLAN.md section 8). Signs with the Apple Distribution certificate
 # (secret DIST_CERT_P12) and lets xcodebuild make the App Store profiles through the App Store Connect API key.
 on:
   workflow_dispatch:
