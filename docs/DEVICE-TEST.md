@@ -11,7 +11,7 @@ Results from nphil's iPhone. Anything not listed here is untested on hardware.
 | P5 | Communication-style alert with the channel picture | the picture replaces the app icon | **Pass**: picture cropped to a circle, the app icon as a small badge on its lower right, sender name "Probe" shown in place of the title |
 | P6 | Pushed title kept | title visible | **Fail (by design of iOS)**: the sender name replaces the title. Handled in PLAN 5.7 (title folded into the body) |
 | P7 | A second upload arrives as an automatic update with data kept | new build installs by itself, probe data still there | untested (next upload) |
-| P8 | Indigo installs from TestFlight | installs | untested (invite pending) |
+| P8 | The partner installs from TestFlight | installs | untested (invite pending) |
 | D1 | Push arrives on the locked phone, sealed (relay test button) | alert shows the real text, not "New notification" | untested |
 | D2 | Channel picture on lock screen, banner and Notification Center | per-channel coloured tile with glyph on all three | untested |
 | D3 | Title folded into the body; sender name is the channel; no second "subtitle" line | title text once, in the body | untested |
@@ -67,7 +67,7 @@ Gate G1 (urgent alerts break through Focus): **met**, with the Focus setting abo
 | B2 | Picture and text-file attachments arrive and show | **Pass** |
 | B3 | Theme switch | **Pass** |
 | B4 | D25 scrolling: 116-120 fps, p95 8.3 ms, severe frames 0, hitches 0-2.3 %, worst frames 28.4 and 28.8 ms | **Pass** except the clause "first fling <= 20 ms": two flings had one frame of about 29 ms (thumbnail decoding and masking on the main thread). Fixed in polish round 1 (below); to re-measure |
-| B5 | Urgent breaks through Sleep focus, normal stays quiet (Sleep: Apps none, People Indigo only, Time Sensitive on) | **Pass** |
+| B5 | Urgent breaks through Sleep focus, normal stays quiet (Sleep: Apps none, People: the partner only, Time Sensitive on) | **Pass** |
 
 Polish round 1 (build after 106), to check on the phone:
 
